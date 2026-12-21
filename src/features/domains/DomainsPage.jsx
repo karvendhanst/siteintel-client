@@ -1,3 +1,5 @@
+import { responsiveTable } from '../../components/responsiveTable';
+import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import {
   Alert,
@@ -59,9 +61,8 @@ const CodeBlock = ({ value, label }) => (
     sx={{
       bgcolor: 'grey.900',
       color: 'grey.100',
-      borderRadius: 1.5,
+      borderRadius: 1,
       p: 1.5,
-      fontFamily: 'monospace',
       fontSize: 12,
       position: 'relative',
       overflowX: 'auto',
@@ -127,7 +128,7 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
     <Dialog open={Boolean(domainId)} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Box>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="body1" fontWeight={500}>
             {domain?.domainName || 'Domain Setup'}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -144,13 +145,13 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
       </DialogTitle>
       <DialogContent dividers>
         {detailQuery.isLoading ? (
-          <WidgetLoading rows={5} />
+          <WidgetLoading />
         ) : !domain ? (
           <Alert severity="error">Unable to load domain details.</Alert>
         ) : (
           <Stack spacing={3}>
             <Box>
-              <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+              <Typography variant="subtitle2" fontWeight={500} gutterBottom>
                 1. Verify Domain Ownership
               </Typography>
               {domain.verificationStatus === 'verified' ? (
@@ -165,7 +166,7 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
                       {domain.verificationError}
                     </Alert>
                   )}
-                  <Tabs
+                  <Tabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile
                     value={methodTab}
                     onChange={(_e, next) => setMethodTab(next)}
                     sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
@@ -181,11 +182,11 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
                         Add a <strong>TXT</strong> record to your DNS provider with the host and
                         value below:
                       </Typography>
-                      <Typography variant="caption" fontWeight={600}>
+                      <Typography variant="caption" fontWeight={500}>
                         Host / Name (or use root domain {verification.dns_txt.alternateHost})
                       </Typography>
                       <CodeBlock value={verification.dns_txt.host} label="DNS host" />
-                      <Typography variant="caption" fontWeight={600}>
+                      <Typography variant="caption" fontWeight={500}>
                         Value
                       </Typography>
                       <CodeBlock value={verification.dns_txt.value} label="DNS TXT value" />
@@ -216,10 +217,10 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
                     <Button
                       variant="contained"
                       startIcon={<VerifiedUserOutlinedIcon />}
-                      disabled={verifyMutation.isPending}
+                      loading={verifyMutation.isPending}
                       onClick={() => verifyMutation.mutate(methodTab)}
                     >
-                      {verifyMutation.isPending ? 'Verifying…' : 'Verify Domain Now'}
+                      Verify Domain Now
                     </Button>
                   </Box>
                 </>
@@ -237,13 +238,13 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
                   mb: 1,
                 }}
               >
-                <Typography variant="subtitle2" fontWeight={700}>
+                <Typography variant="subtitle2" fontWeight={500}>
                   2. Install Tracking Script
                 </Typography>
                 <Button
                   size="small"
                   startIcon={<RefreshIcon />}
-                  disabled={rotateMutation.isPending}
+                  loading={rotateMutation.isPending}
                   onClick={() => rotateMutation.mutate()}
                 >
                   Rotate Key
@@ -258,7 +259,7 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
               {scriptData?.trackingScript ? (
                 <CodeBlock value={scriptData.trackingScript} label="Tracking script" />
               ) : (
-                <WidgetLoading rows={2} height={80} />
+                <WidgetLoading height={80} />
               )}
             </Box>
           </Stack>
@@ -282,7 +283,7 @@ const RegisterDomainDialog = ({ open, onClose, onCreated }) => {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['domains'] });
       queryClient.invalidateQueries({ queryKey: ['analytics', 'web', 'context'] });
-      toast.success('Domain registered. Complete verification to enable tracking.');
+      toast.success('Domain registered. Verify ownership to enable analytics and audits.');
       setDomainName('');
       setDomainUrl('');
       onClose();
@@ -298,7 +299,7 @@ const RegisterDomainDialog = ({ open, onClose, onCreated }) => {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
       <form onSubmit={handleSubmit}>
-        <DialogTitle>Register Website Domain</DialogTitle>
+        <DialogTitle>Register domain</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField
@@ -334,8 +335,8 @@ const RegisterDomainDialog = ({ open, onClose, onCreated }) => {
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="contained" disabled={mutation.isPending}>
-            {mutation.isPending ? 'Registering…' : 'Register Domain'}
+          <Button type="submit" variant="contained" loading={mutation.isPending}>
+            Register Domain
           </Button>
         </DialogActions>
       </form>
@@ -346,11 +347,13 @@ const RegisterDomainDialog = ({ open, onClose, onCreated }) => {
 const DomainsPage = () => {
   const queryClient = useQueryClient();
   const [registerOpen, setRegisterOpen] = useState(false);
-  const [selectedDomainId, setSelectedDomainId] = useState(null);
+  const { state } = useLocation();
+  const [selectedDomainId, setSelectedDomainId] = useState(state?.setupDomainId || null);
 
   const domainsQuery = useQuery({
     queryKey: ['domains', 'list'],
     queryFn: domainsApi.list,
+    staleTime: 30_000,
   });
 
   const deleteMutation = useMutation({
@@ -365,7 +368,7 @@ const DomainsPage = () => {
   const domains = domainsQuery.data?.data || [];
 
   return (
-    <Box component="main" sx={{ p: { xs: 2, md: 3 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>
+    <Box sx={{ p: { xs: 0, lg: 3 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>
       <Box
         sx={{
           display: 'flex',
@@ -377,11 +380,11 @@ const DomainsPage = () => {
         }}
       >
         <Box>
-          <Typography variant="h5" fontWeight={700}>
-            Domains & Verification
+          <Typography component="h1" variant="body1" fontWeight={500}>
+            Domain Registration
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Register your domains, verify ownership, and copy the tracking script.
+            Verify ownership to enable site audits and analytics. Install the tracking script to collect visitor data.
           </Typography>
         </Box>
         <Button
@@ -394,10 +397,10 @@ const DomainsPage = () => {
       </Box>
 
       {domainsQuery.isLoading ? (
-        <WidgetLoading rows={4} />
+        <WidgetLoading />
       ) : !domains.length ? (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 2 }}>
-          <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, textAlign: 'center', borderRadius: 1 }}>
+          <Typography variant="body2" fontWeight={500} gutterBottom>
             No domains registered yet
           </Typography>
           <Typography variant="body2" color="text.secondary" mb={2}>
@@ -408,8 +411,8 @@ const DomainsPage = () => {
           </Button>
         </Paper>
       ) : (
-        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
-          <Table>
+        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1 }}>
+          <Table sx={responsiveTable(["","Host","Status","Method",""], 'md')}>
             <TableHead>
               <TableRow>
                 <TableCell>Name</TableCell>
@@ -422,7 +425,7 @@ const DomainsPage = () => {
             <TableBody>
               {domains.map((domain) => (
                 <TableRow key={domain.domainId} hover>
-                  <TableCell sx={{ fontWeight: 600 }}>{domain.domainName}</TableCell>
+                  <TableCell sx={{ fontWeight: 500 }}>{domain.domainName}</TableCell>
                   <TableCell>{domain.host}</TableCell>
                   <TableCell>
                     <Chip

@@ -24,9 +24,9 @@ const TabButton = ({ active, label, onClick }) => (
     sx={{
       px: 0.5,
       py: 0.25,
-      borderRadius: '6px',
+      borderRadius: 1,
       typography: 'body2',
-      fontWeight: active ? 600 : 500,
+      fontWeight: active ? 500 : 400,
       color: active ? 'text.primary' : 'text.secondary',
       '&:hover': { color: 'text.primary' },
     }}
@@ -81,7 +81,7 @@ const columnsFor = (dimension, label, compare) =>
                 align: 'right',
                 width: 100,
                 hideBelow: 'md',
-                render: row => <ChangeIndicator change={row.change} emptyLabel="—" />,
+                render: row => <ChangeIndicator value={row.change} />,
               },
             ]
           : []),
@@ -120,14 +120,14 @@ const ConversionsCard = () => {
   let body;
   if (query.isLoading) body = <WidgetLoading height="240px" />;
   else if (query.isError && !data)
-    body = <WidgetState state="error" onRetry={query.refetch} minHeight={240} />;
+    body = <WidgetState state="error" onRetry={query.refetch} minHeight={100} />;
   else if (!data?.configured)
     body = (
       <WidgetState
         state="empty"
         title="No conversions set up"
         description="Mark an event as a conversion, or create one from a page view such as your thank-you page."
-        minHeight={240}
+        minHeight={100}
         action={
           canManageEvents && (
             <Button size="small" variant="outlined" onClick={() => openEventsDrawer('conversions')}>
@@ -143,7 +143,7 @@ const ConversionsCard = () => {
         state="empty"
         title="No conversions in this period"
         description="Try a longer date range or check your conversion events."
-        minHeight={240}
+        minHeight={100}
       />
     );
   else
@@ -166,8 +166,8 @@ const ConversionsCard = () => {
     <WidgetCard
       title="Conversions"
       info="Conversions count events marked as conversions while they were marked. Conversion rate = visits with a conversion ÷ all visits."
-      actions={
-        canManageEvents && (
+      action={
+        data?.configured && canManageEvents && (
           <Button size="small" onClick={() => openEventsDrawer('conversions')}>
             Manage
           </Button>
@@ -175,7 +175,7 @@ const ConversionsCard = () => {
       }
       sx={{ mb: 2.5 }}
     >
-      <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+      {data?.configured && <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
         {CONVERSION_TABS.map(item => (
           <TabButton
             key={item.dimension}
@@ -187,7 +187,7 @@ const ConversionsCard = () => {
             }}
           />
         ))}
-      </Stack>
+      </Stack>}
       <Box sx={{ opacity: query.isFetching && !query.isLoading ? 0.6 : 1 }}>{body}</Box>
     </WidgetCard>
   );

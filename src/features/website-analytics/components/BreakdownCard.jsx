@@ -21,9 +21,10 @@ const TabButton = ({ active, label, onClick }) => (
     sx={{
       px: 0.5,
       py: 0.25,
-      borderRadius: '6px',
+      minHeight: { xs: 36, lg: 24 },
+      borderRadius: 1,
       typography: 'body2',
-      fontWeight: active ? 600 : 500,
+      fontWeight: active ? 500 : 400,
       color: active ? 'text.primary' : 'text.secondary',
       '&:hover': { color: 'text.primary' },
     }}
@@ -39,7 +40,7 @@ const rowTooltipSlotProps = {
       color: 'text.primary',
       border: '1px solid',
       borderColor: 'divider',
-      borderRadius: '12px',
+      borderRadius: 1,
       boxShadow: '0 12px 32px rgba(0, 0, 0, 0.18)',
       p: 1.5,
       maxWidth: 'none',
@@ -80,7 +81,7 @@ const BreakdownRow = ({ dimension, row, max, onSelect, href }) => {
           height: ROW_HEIGHT - 4,
           mb: '4px',
           px: 1.25,
-          borderRadius: '6px',
+          borderRadius: 1,
           justifyContent: 'space-between',
           overflow: 'hidden',
           '&:hover .breakdown-bar': { opacity: 0.8 },
@@ -92,7 +93,7 @@ const BreakdownRow = ({ dimension, row, max, onSelect, href }) => {
             position: 'absolute',
             inset: 0,
             width: `${width}%`,
-            borderRadius: '6px',
+            borderRadius: 1,
             bgcolor: alpha(theme.palette.primary.main, 0.14),
             transition: 'width 300ms ease',
           })}
@@ -109,7 +110,7 @@ const BreakdownRow = ({ dimension, row, max, onSelect, href }) => {
         </Box>
         <Typography
           variant="body2"
-          fontWeight={600}
+          fontWeight={500}
           sx={{ position: 'relative', fontVariantNumeric: 'tabular-nums' }}
         >
           {formatWebMetric('visitors', row.visitors, { compact: true })}
@@ -127,7 +128,7 @@ const BreakdownList = ({ dimension }) => {
   if (isLoading) return <WidgetLoading height={`${LIST_HEIGHT}px`} />;
   if (isError && !data)
     return <WidgetState state="error" onRetry={refetch} minHeight={LIST_HEIGHT} />;
-  if (!data?.rows?.length) return <WidgetState state="empty" minHeight={LIST_HEIGHT} />;
+  if (!data?.rows?.length) return <WidgetState title={"No " + WEB_DIMENSIONS[dimension].label.toLowerCase() + " data for this period"} minHeight={112} />;
 
   const max = Math.max(...data.rows.map(row => row.visitors));
   return (
@@ -162,8 +163,8 @@ const BreakdownCard = ({ tabs, onExpand }) => {
         minWidth: 0,
       }}
     >
-      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
-        <Stack direction="row" spacing={1.5} role="tablist" flexWrap="wrap" useFlexGap>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1.5 }}>
+        <Stack direction="row" spacing={{ xs: 0.75, sm: 1.5 }} role="tablist" flexWrap="wrap" useFlexGap>
           {tabs.map(tab => (
             <TabButton
               key={tab.dimension}
@@ -173,8 +174,8 @@ const BreakdownCard = ({ tabs, onExpand }) => {
             />
           ))}
         </Stack>
-        <Stack direction="row" alignItems="center" spacing={0.5}>
-          <Typography variant="small" color="text.secondary" fontWeight={500}>
+        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
+          <Typography variant="body2" color="text.secondary" fontWeight={500} sx={{ display: { xs: "none", sm: "block" } }}>
             Visitors
           </Typography>
           <Tooltip title="See all">

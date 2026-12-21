@@ -1,3 +1,5 @@
+import { responsiveTable } from '../../../components/responsiveTable';
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -114,7 +116,7 @@ export default function PagesTab({ auditId }) {
               </InputAdornment>
             ),
           }}
-          sx={{ minWidth: 280 }}
+          sx={{ minWidth: { xs: 0, sm: 280 } }}
         />
 
         <FormControl size="small" sx={{ minWidth: 180 }}>
@@ -145,7 +147,7 @@ export default function PagesTab({ auditId }) {
 
       <Card>
         <TableContainer>
-          <Table size="small">
+          <Table sx={responsiveTable(["","Status","Title"], 'sm')} size="small">
             <TableHead>
               <TableRow>
                 <TableCell>URL</TableCell>
@@ -154,6 +156,11 @@ export default function PagesTab({ auditId }) {
               </TableRow>
             </TableHead>
             <TableBody>
+              {loading && !data.items.length && (
+                <TableRow>
+                  <TableCell colSpan={3}><NdeCommonLoader height={96} /></TableCell>
+                </TableRow>
+              )}
               {data.items.length === 0 && !loading && (
                 <TableRow>
                   <TableCell colSpan={3} align="center" sx={{ py: 5 }}>
@@ -186,10 +193,10 @@ export default function PagesTab({ auditId }) {
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
 
     bgcolor: (theme) => {
@@ -267,7 +274,7 @@ export default function PagesTab({ auditId }) {
               <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={2}>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.75 }} flexWrap="wrap" useFlexGap>
-                    <Typography variant="body1" fontWeight={800}>
+                    <Typography variant="body1" fontWeight={500}>
                       Page Inspector
                     </Typography>
                    {/* Status Code Chip */}
@@ -279,10 +286,10 @@ export default function PagesTab({ auditId }) {
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
 
     bgcolor: (theme) => {
@@ -322,10 +329,10 @@ export default function PagesTab({ auditId }) {
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
 
     bgcolor: (theme) => {
@@ -384,7 +391,7 @@ export default function PagesTab({ auditId }) {
                 <Box
                   sx={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
                     gap: 1.5,
                   }}
                 >
@@ -423,14 +430,12 @@ export default function PagesTab({ auditId }) {
 
                 {/* Issues on this page */}
                 <Box>
-                  <Typography variant="body1" fontWeight={600} sx={{ mb: 1.25 }}>
+                  <Typography variant="body1" fontWeight={500} sx={{ mb: 1.25 }}>
                     Issues on this page
                     {Array.isArray(selectedPage.issues) ? ` (${selectedPage.issues.length})` : ''}
                   </Typography>
                   {detailLoading && !Array.isArray(selectedPage.issues) ? (
-                    <Typography variant="body2" color="text.secondary">
-                      Loading page issues…
-                    </Typography>
+                    <NdeCommonLoader title="Loading page issues" height={80} />
                   ) : Array.isArray(selectedPage.issues) && selectedPage.issues.length > 0 ? (
                     <Stack spacing={1}>
                       {selectedPage.issues.map((iss) => (
@@ -467,7 +472,7 @@ function StatTile({ label, value }) {
     <Box
       sx={{
         p: 1.5,
-        borderRadius: 1.5,
+        borderRadius: 1,
         border: '1px solid',
         borderColor: 'divider',
         bgcolor: 'action.hover',
@@ -476,7 +481,7 @@ function StatTile({ label, value }) {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 0.25 }}>
         {label}
       </Typography>
-      <Typography variant="body1" fontWeight={600} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+      <Typography variant="body1" fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>
         {value}
       </Typography>
     </Box>

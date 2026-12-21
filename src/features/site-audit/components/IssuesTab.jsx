@@ -1,3 +1,4 @@
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Accordion,
@@ -6,7 +7,6 @@ import {
   Alert,
   Box,
   Chip,
-  CircularProgress,
   InputAdornment,
   Stack,
   TextField,
@@ -182,16 +182,18 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
           onChange={(_e, value) => value && setSeverity(value)}
           sx={{
             width: { xs: '100%', lg: 'auto' },
+            display: { xs: 'grid', sm: 'flex' },
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
             flexShrink: 0,
             bgcolor: colors.card,
             border: '1px solid',
             borderColor: colors.border,
-            borderRadius: '4px',
+            borderRadius: 1,
             p: '2px',
 
             '& .MuiToggleButtonGroup-grouped': {
               border: 'none',
-              borderRadius: '3px !important',
+              borderRadius: theme => `${theme.shape.borderRadius}px !important`,
               margin: 0,
               px: { xs: 1, sm: 1.8 },
               py: 0.8,
@@ -200,20 +202,20 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
               fontWeight: 500,
               color: colors.text,
               textTransform: 'none',
-              whiteSpace: 'nowrap',
+              whiteSpace: { xs: 'normal', sm: 'nowrap' },
               flex: { xs: 1, lg: 'initial' },
 
               '&:not(:first-of-type)': {
                 borderLeft: '1px solid',
                 borderColor: colors.border,
-                borderRadius: '0 !important',
+                borderRadius: theme => `${theme.shape.borderRadius}px !important`,
               },
 
               '&.Mui-selected': {
                 bgcolor: colors.selected,
                 color: '#FFFFFF',
-                fontWeight: 600,
-                borderRadius: '3px !important',
+                fontWeight: 500,
+                borderRadius: theme => `${theme.shape.borderRadius}px !important`,
                 borderLeft: 'none',
 
                 '&:hover': {
@@ -269,7 +271,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
 
             '& .MuiOutlinedInput-root': {
               height: 42,
-              borderRadius: '4px',
+              borderRadius: 1,
               bgcolor: colors.card,
               color: colors.text,
               fontSize: '13px',
@@ -298,7 +300,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
 
       {/* Error */}
       {error && (
-        <Alert severity="error" sx={{ borderRadius: '4px' }}>
+        <Alert severity="error" sx={{ borderRadius: 1 }}>
           {error}
         </Alert>
       )}
@@ -312,7 +314,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
             py: 4,
           }}
         >
-          <CircularProgress size={24} />
+          <NdeCommonLoader height="auto" />
         </Box>
       )}
 
@@ -321,7 +323,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
         <Alert
           severity="success"
           icon={<CheckCircleIcon />}
-          sx={{ borderRadius: '4px' }}
+          sx={{ borderRadius: 1 }}
         >
           No issues found for the current filter.
         </Alert>
@@ -354,7 +356,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
                   color: colors.text,
                   border: '1px solid',
                   borderColor: colors.border,
-                  borderRadius: '4px !important',
+                  borderRadius: theme => `${theme.shape.borderRadius}px !important`,
                   overflow: 'hidden',
 
                   '&:before': {
@@ -423,7 +425,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
                         flex: 1,
                         minWidth: 0,
                         fontSize: '14px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         color: colors.text,
                         lineHeight: '20px',
                         display: 'flex',
@@ -462,12 +464,12 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
                         sx={{
                           height: 30,
                           minWidth: 78,
-                          borderRadius: '4px',
+                          borderRadius: 1,
                           alignSelf: 'center',
                           bgcolor: style.background,
                           color: style.color,
                           fontSize: '12px',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }}
                       />
 
@@ -477,7 +479,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
                         size="small"
                         sx={{
                           height: 30,
-                          borderRadius: '4px',
+                          borderRadius: 1,
                           bgcolor: colors.badge,
                           color: colors.badgeText,
                           fontSize: '12px',
@@ -522,7 +524,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
                       severity="info"
                       sx={{
                         mt: 1,
-                        borderRadius: '4px',
+                        borderRadius: 1,
                         fontSize: '13px',
                       }}
                     >
@@ -561,7 +563,7 @@ export default function IssuesTab({ auditId, issueTypes = {}, summary }) {
                           p: 1.25,
                           border: '1px solid',
                           borderColor: colors.border,
-                          borderRadius: '4px',
+                          borderRadius: 1,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',

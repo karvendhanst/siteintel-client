@@ -51,7 +51,7 @@ const NewConversionForm = ({ existing, onDone }) => {
 
   return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: 1 }}>
-      <Typography variant="body1" fontWeight={600} sx={{ mb: 1.5 }}>
+      <Typography variant="body1" fontWeight={500} sx={{ mb: 1.5 }}>
         New conversion event
       </Typography>
       <Stack
@@ -63,7 +63,7 @@ const NewConversionForm = ({ existing, onDone }) => {
           <Typography
             variant="small"
             color="text.secondary"
-            fontWeight={600}
+            fontWeight={500}
             component="label"
             htmlFor="conversion-event-name"
             sx={{ display: 'block', mb: 0.5 }}
@@ -93,7 +93,7 @@ const NewConversionForm = ({ existing, onDone }) => {
           <Typography
             variant="small"
             color="text.secondary"
-            fontWeight={600}
+            fontWeight={500}
             component="label"
             htmlFor="conversion-counting-method"
             sx={{ display: 'block', mb: 0.5 }}
@@ -120,7 +120,7 @@ const NewConversionForm = ({ existing, onDone }) => {
           <Button onClick={onDone} disabled={add.isPending}>
             Cancel
           </Button>
-          <Button variant="contained" onClick={submit} disabled={add.isPending}>
+          <Button variant="contained" onClick={submit} loading={add.isPending}>
             Save
           </Button>
         </Stack>

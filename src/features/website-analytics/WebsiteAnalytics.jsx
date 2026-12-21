@@ -1,8 +1,9 @@
-import { memo, useEffect, useState } from 'react';
-import { Alert, Box } from '@mui/material';
-import { useShallow } from 'zustand/react/shallow';
-import NdeCommonLoader from '../../loader/NdeCommonLoader';
+import { Link } from 'react-router-dom';
 import { WidgetState } from '../../components';
+import { useWebsites } from '../../contexts/WebsiteContext';
+import { memo, useEffect, useState } from 'react';
+import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import NdeCommonLoader from '../../loader/NdeCommonLoader';
 import BreakdownCard from './components/BreakdownCard';
 import FilterChips from './components/FilterChips';
 import DetailsDialog from './details/DetailsDialog';
@@ -12,7 +13,7 @@ import AiReferralsCard from './widgets/AiReferralsCard';
 import ConversionsCard from './widgets/ConversionsCard';
 import TrafficOverview from './widgets/TrafficOverview';
 import WebHeader from './widgets/WebHeader';
-import { useWebContext, useWebLiveUpdates } from './hooks/useWebAnalytics';
+import { useWebLiveUpdates, useWebSummary, useWebRealtime } from './hooks/useWebAnalytics';
 import useWebAnalyticsStore from './store/useWebAnalyticsStore';
 import useWebFilters from './hooks/useWebFilters';
 import useDashboardReady from './hooks/useDashboardReady';
@@ -52,24 +53,6 @@ const TwoColumns = ({ children }) => (
   </Box>
 );
 
-const useSelectedWebsite = () => {
-  const context = useWebContext();
-  const { domainId, setDomainId } = useWebAnalyticsStore(
-    useShallow(state => ({ domainId: state.domainId, setDomainId: state.setDomainId }))
-  );
-  const websites = context.data?.websites;
-
-  useEffect(() => {
-    if (!websites) return;
-    if (!websites.some(website => website.domainId === domainId)) {
-      setDomainId(websites[0]?.domainId ?? null);
-    }
-  }, [websites, domainId, setDomainId]);
-
-  const valid = websites?.some(website => website.domainId === domainId);
-  return { context, websites: websites || [], domainId: valid ? domainId : null };
-};
-
 const PageLoader = () => (
   <NdeCommonLoader
     height="calc(100vh - 220px)"
@@ -79,7 +62,51 @@ const PageLoader = () => (
   />
 );
 
+const EmptyTraffic = ({ refresh, refreshing }) => {
+  const { selectedWebsite } = useWebsites();
+  const { filters, clearFilters } = useWebFilters();
+  const { data } = useWebRealtime();
+  const filtered = filters.length > 0;
+  return (
+    <Paper variant="outlined" sx={{ p: 3 }}>
+      <Stack spacing={1} alignItems="center" textAlign="center">
+        <Typography variant="body1" fontWeight={500}>
+          {filtered ? 'No visits match these filters' : 'No visits recorded for this period'}
+        </Typography>
+        <Typography variant="body2" maxWidth={480}>
+          {filtered ? 'Clear the filters to see all visits in this date range.' :
+            'Try a different date range. If you just added this domain, check that the tracking script is installed and open your site to record a visit.'}
+        </Typography>
+        {data?.activeVisitors > 0 && <Typography variant="body2">Users right now: {data.activeVisitors}</Typography>}
+        <Stack direction="row" alignItems="center" spacing={1} useFlexGap flexWrap="wrap" justifyContent="center">
+          {filtered ? <Button variant="outlined" onClick={clearFilters}>Clear filters</Button> :
+            <Button variant="outlined" component={Link} to="/websites" state={{ setupDomainId: selectedWebsite.domainId }}>
+              Check tracking setup
+            </Button>}
+          <Button disabled={refreshing} onClick={() => refresh()}>Refresh</Button>
+        </Stack>
+      </Stack>
+    </Paper>
+  );
+};
+
 const DashboardBody = () => {
+  const summary = useWebSummary();
+  if (summary.isLoading) return <PageLoader />;
+  if (summary.isError && !summary.data) {
+    return <WidgetState state="error" title="Could not load traffic" onRetry={() => summary.refetch()} />;
+  }
+  const metrics = summary.data?.metrics || [];
+  const hasTraffic = metrics.some(metric => metric.value > 0 || metric.previous > 0);
+  return (
+    <>
+      <FilterChips />
+      {hasTraffic ? <TrafficPanels /> : <EmptyTraffic refresh={summary.refetch} refreshing={summary.isFetching} />}
+    </>
+  );
+};
+
+const TrafficPanels = () => {
   const [details, setDetails] = useState(null);
   const ready = useDashboardReady({
     location: LOCATION_TABS[0].dimension,
@@ -92,7 +119,6 @@ const DashboardBody = () => {
 
   return (
     <>
-      <FilterChips />
       <TrafficOverview />
       <ConversionsCard />
       <TwoColumns>
@@ -118,34 +144,20 @@ const DashboardBody = () => {
 };
 
 const WebsiteAnalytics = ({ dashboard }) => {
-  const { context, websites, domainId } = useSelectedWebsite();
+  const { selectedWebsite } = useWebsites();
+  const domainId = useWebAnalyticsStore(state => state.domainId);
+  const setDomainId = useWebAnalyticsStore(state => state.setDomainId);
+  const ready = domainId === selectedWebsite.domainId;
+  useEffect(() => {
+    if (!ready) setDomainId(selectedWebsite.domainId);
+  }, [ready, selectedWebsite.domainId, setDomainId]);
+  useWebLiveUpdates(ready ? domainId : null);
   const { filters } = useWebFilters();
-  useWebLiveUpdates(domainId);
-
-  if (context.isLoading) return <PageLoader />;
-
+  if (!ready) return null;
   return (
-    <Box
-      component="main"
-      sx={{
-        p: { xs: 2, md: 3 },
-        pb: filters.length ? { xs: 12, md: 14 } : { xs: 2, md: 3 },
-        maxWidth: 1600,
-        mx: 'auto',
-        width: '100%',
-      }}
-    >
-      <WebHeader title={dashboard?.title || dashboard?.label || 'Analytics'} websites={websites} />
-
-      {context.isError && !context.data ? (
-        <WidgetState state="error" onRetry={context.refetch} minHeight={360} />
-      ) : !websites.length ? (
-        <Alert severity="info">
-          No website is registered for analytics yet. Go to the Domains tab to register and verify your domain, then install the tracking script.
-        </Alert>
-      ) : !domainId ? null : (
-        <DashboardBody />
-      )}
+    <Box key={domainId} sx={{ pb: filters.length ? 12 : 2 }}>
+      <WebHeader title={dashboard?.title || dashboard?.label || 'Analytics'} host={selectedWebsite.host} />
+      <DashboardBody />
     </Box>
   );
 };

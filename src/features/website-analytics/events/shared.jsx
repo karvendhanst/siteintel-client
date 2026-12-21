@@ -24,7 +24,7 @@ export const ConditionChip = memo(function ConditionChip({ condition }) {
       variant="outlined"
       label={
         <Box component="span" sx={{ display: 'inline-flex', gap: 0.5, minWidth: 0 }}>
-          <Box component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+          <Box component="span" sx={{ color: 'primary.main', fontWeight: 500 }}>
             {condition.param}
           </Box>
           <span>{OPERATOR_LABELS[condition.operator] || condition.operator}</span>
@@ -38,7 +38,7 @@ export const ConditionChip = memo(function ConditionChip({ condition }) {
           )}
         </Box>
       }
-      sx={{ maxWidth: '100%', borderRadius: '16px' }}
+      sx={{ maxWidth: '100%', borderRadius: 1 }}
     />
   );
 });
@@ -55,7 +55,7 @@ export const ConfirmDialog = memo(function ConfirmDialog({
 }) {
   return (
     <Dialog open={open} onClose={pending ? undefined : onClose} maxWidth="xs" fullWidth>
-      <DialogTitle sx={{ fontSize: 16, fontWeight: 600 }}>{title}</DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary">
           {description}
@@ -69,7 +69,7 @@ export const ConfirmDialog = memo(function ConfirmDialog({
           variant="contained"
           color={danger ? 'error' : 'primary'}
           onClick={onConfirm}
-          disabled={pending}
+          loading={pending}
         >
           {confirmLabel}
         </Button>

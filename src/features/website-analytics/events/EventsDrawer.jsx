@@ -31,7 +31,7 @@ const EventsDrawer = () => {
       anchor="right"
       open={Boolean(tab)}
       onClose={close}
-      PaperProps={{ sx: { width: { xs: '100%', md: 920 }, display: 'flex' } }}
+      PaperProps={{ sx: { width: { xs: '100%', md: 920 }, maxWidth: '100vw', display: 'flex' } }}
     >
       {editor ? (
         <CustomEventForm
@@ -49,7 +49,7 @@ const EventsDrawer = () => {
             sx={{ px: 2.5, pt: 2, pb: 0.5 }}
           >
             <Box minWidth={0}>
-              <Typography variant="body1" component="h2" fontWeight={600}>
+              <Typography variant="body1" component="h2" fontWeight={500}>
                 Events & conversions
               </Typography>
             </Box>
@@ -57,7 +57,7 @@ const EventsDrawer = () => {
               <CloseIcon fontSize="small" />
             </IconButton>
           </Stack>
-          <Tabs
+          <Tabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile
             value={tab || 'events'}
             onChange={(_, next) => openEventsDrawer(next)}
             sx={{ px: 2.5, borderBottom: '1px solid', borderColor: 'divider', minHeight: 40 }}
@@ -67,7 +67,7 @@ const EventsDrawer = () => {
                 key={item.value}
                 value={item.value}
                 label={item.label}
-                sx={{ textTransform: 'none', minHeight: 40, fontWeight: 600 }}
+                sx={{ textTransform: 'none', minHeight: 40, fontWeight: 500 }}
               />
             ))}
           </Tabs>

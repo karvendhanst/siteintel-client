@@ -1,3 +1,4 @@
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { memo, useMemo, useState } from 'react';
 import {
   Autocomplete,
@@ -31,7 +32,7 @@ const FieldLabel = ({ children }) => (
   <Typography
     variant="small"
     color="text.secondary"
-    fontWeight={600}
+    fontWeight={500}
     component="div"
     sx={{ mb: 0.5 }}
   >
@@ -64,6 +65,7 @@ const TextValueField = ({ condition, error, onChange }) => {
         size="small"
         options={options}
         loading={values.isLoading}
+        loadingText={<NdeCommonLoader height={40} />}
         value={Array.isArray(condition.value) ? condition.value : []}
         inputValue={input}
         onInputChange={(_, next, reason) => reason !== 'reset' && setInput(next)}
@@ -98,6 +100,7 @@ const TextValueField = ({ condition, error, onChange }) => {
       size="small"
       options={options}
       loading={values.isLoading}
+      loadingText={<NdeCommonLoader height={40} />}
       inputValue={condition.value || ''}
       onInputChange={(_, next, reason) => reason !== 'reset' && onChange(next)}
       onChange={(_, next) => onChange(next == null ? '' : String(next))}
@@ -155,7 +158,6 @@ const ValueField = ({ condition, eventName, error, onChange }) => {
         helperText={error || 'e.g. ^/thank-you(/.*)?$'}
         placeholder="Regular expression"
         inputProps={{ 'aria-label': 'Value', spellCheck: false }}
-        sx={{ '& input': { fontFamily: 'monospace' } }}
       />
     );
   }

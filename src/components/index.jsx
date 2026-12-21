@@ -1,15 +1,14 @@
+import NdeCommonLoader from '../loader/NdeCommonLoader';
 import {
   Box,
   Button,
   Card,
   CardContent,
-  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
   Pagination,
   Select,
-  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -49,7 +48,7 @@ export const formatDuration = (seconds) => {
 
 export const tableHeadRowSx = {
   '& th': {
-    fontWeight: 600,
+    fontWeight: 500,
     fontSize: 12,
     color: 'text.secondary',
     borderBottom: 1,
@@ -71,7 +70,7 @@ export const WidgetCard = ({ title, subtitle, action, children, sx = {} }) => (
     sx={{
       border: 1,
       borderColor: 'divider',
-      borderRadius: 2,
+      borderRadius: 1,
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
@@ -92,7 +91,7 @@ export const WidgetCard = ({ title, subtitle, action, children, sx = {} }) => (
       >
         <Box sx={{ minWidth: 0 }}>
           {title && (
-            <Typography variant="subtitle1" fontWeight={600} noWrap>
+            <Typography variant="body2" fontWeight={500} noWrap>
               {title}
             </Typography>
           )}
@@ -109,18 +108,14 @@ export const WidgetCard = ({ title, subtitle, action, children, sx = {} }) => (
   </Card>
 );
 
-export const WidgetLoading = ({ height = 180, rows = 4 }) => (
-  <Box sx={{ minHeight: height, display: 'flex', flexDirection: 'column', gap: 1.25, py: 1 }}>
-    {Array.from({ length: rows }).map((_, i) => (
-      <Skeleton key={i} variant="rounded" height={28} />
-    ))}
-  </Box>
-);
+export const WidgetLoading = ({ height = 120 }) => <NdeCommonLoader height={height} />;
 
 export const WidgetState = ({
   state = 'empty',
   title,
   message,
+  description,
+  action,
   onRetry,
   minHeight = 160,
 }) => {
@@ -141,18 +136,19 @@ export const WidgetState = ({
       }}
     >
       {isLoading ? (
-        <CircularProgress size={24} />
+        <NdeCommonLoader height="auto" />
       ) : (
         <>
-          <Typography variant="body2" fontWeight={600} color={isError ? 'error.main' : 'text.primary'}>
+          <Typography variant="body2" fontWeight={500} color={isError ? 'error.main' : 'text.primary'}>
             {title || (isError ? 'Could not load data' : 'No data yet')}
           </Typography>
           <Typography variant="caption" color="text.secondary" maxWidth={360}>
-            {message ||
+            {message || description ||
               (isError
                 ? 'Please check your connection and try again.'
-                : 'Data will appear here once verified tracking events are received.')}
+                : 'Try another date range or adjust your filters.')}
           </Typography>
+          {action}
           {isError && onRetry && (
             <Button size="small" variant="outlined" onClick={onRetry} sx={{ mt: 1 }}>
               Retry
@@ -168,18 +164,13 @@ export const WidgetState = ({
 
 export const ChangeIndicator = ({ value, goodWhen = 'up', suffix = '%' }) => {
   const num = Number(value);
-  if (!Number.isFinite(num) || num === 0) {
-    return (
-      <Typography variant="caption" color="text.secondary">
-        —
-      </Typography>
-    );
-  }
+  if (value == null || !Number.isFinite(num)) return null;
+  if (num === 0) return <Typography variant="caption">No change</Typography>;
   const positive = num > 0;
   const isGood = goodWhen === 'down' ? !positive : positive;
   const color = isGood ? 'success.main' : 'error.main';
   return (
-    <Box sx={{ display: 'inline-flex', alignItems: 'center', color, fontSize: 12, fontWeight: 600 }}>
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', color, fontSize: 12, fontWeight: 500 }}>
       {positive ? <ArrowDropUpIcon fontSize="small" /> : <ArrowDropDownIcon fontSize="small" />}
       {Math.abs(num).toFixed(1)}
       {suffix}
@@ -193,14 +184,14 @@ export const ChartTooltipCard = ({ title, children }) => (
       bgcolor: 'background.paper',
       border: 1,
       borderColor: 'divider',
-      borderRadius: 1.5,
+      borderRadius: 1,
       boxShadow: 3,
       p: 1.25,
       minWidth: 160,
     }}
   >
     {title && (
-      <Typography variant="caption" fontWeight={700} display="block" mb={0.5}>
+      <Typography variant="caption" fontWeight={500} display="block" mb={0.5}>
         {title}
       </Typography>
     )}
@@ -218,7 +209,7 @@ export const ChartTooltipRow = ({ label, value, color }) => (
         {label}
       </Typography>
     </Box>
-    <Typography variant="caption" fontWeight={600}>
+    <Typography variant="caption" fontWeight={500}>
       {value}
     </Typography>
   </Box>
@@ -229,7 +220,7 @@ export const ChartTooltipRow = ({ label, value, color }) => (
 export const HeaderLabel = ({ children, icon }) => (
   <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
     {icon}
-    <Typography variant="body2" fontWeight={600}>
+    <Typography variant="body2" fontWeight={500}>
       {children}
     </Typography>
   </Box>
@@ -293,7 +284,7 @@ export const TablePager = ({ page = 1, pageSize = 10, total = 0, onPageChange })
   const count = Math.max(1, Math.ceil(total / pageSize));
   if (total <= pageSize) return null;
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 1.5 }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, pt: 1.5 }}>
       <Typography variant="caption" color="text.secondary">
         Showing {Math.min((page - 1) * pageSize + 1, total)}–{Math.min(page * pageSize, total)} of{' '}
         {formatNumber(total)}
@@ -301,6 +292,7 @@ export const TablePager = ({ page = 1, pageSize = 10, total = 0, onPageChange })
       <Pagination
         size="small"
         page={page}
+        siblingCount={0}
         count={count}
         onChange={(_e, next) => onPageChange(next)}
       />
@@ -327,8 +319,8 @@ export const TrendChart = ({ data = [], xKey = 'date', yKey = 'value', color = '
   const areaPoints = `${pad},${h - pad} ${points} ${pad + (data.length - 1) * stepX},${h - pad}`;
 
   return (
-    <Box sx={{ width: '100%', height }}>
-      <svg viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" preserveAspectRatio="none">
+    <Box sx={{ width: '100%', height, pb: 2 }}>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ display: "block" }} width="100%" height="100%" preserveAspectRatio="none">
         <polygon points={areaPoints} fill={color} fillOpacity="0.1" />
         <polyline points={points} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
       </svg>

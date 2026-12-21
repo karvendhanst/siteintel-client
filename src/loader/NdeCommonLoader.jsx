@@ -1,31 +1,24 @@
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Box } from '@mui/material';
 
-const NdeCommonLoader = ({
-  height = '240px',
-  minHeight = '200px',
-  title = 'Loading…',
-  'aria-label': ariaLabel = 'Loading',
-}) => (
-  <Box
-    role="status"
-    aria-label={ariaLabel}
-    sx={{
-      height,
-      minHeight,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 1.5,
-    }}
-  >
-    <CircularProgress size={32} />
-    {title && (
-      <Typography variant="body2" color="text.secondary">
-        {title}
-      </Typography>
-    )}
-  </Box>
-);
-
-export default NdeCommonLoader;
+export default function NdeCommonLoader({
+  height = 180, minHeight, immediate = false,
+  title = 'Loading', 'aria-label': label,
+}) {
+  const [visible, setVisible] = useState(immediate);
+  useEffect(() => {
+    if (immediate) return;
+    const timer = setTimeout(() => setVisible(true), 250);
+    return () => clearTimeout(timer);
+  }, [immediate]);
+  return (
+    <Box component="span" role="status" aria-label={label || title}
+      sx={{ height, minHeight, display: 'grid', placeItems: 'center', lineHeight: 0 }}>
+      {visible && (
+        <span className="analytics-loader" aria-hidden="true">
+          <span /><span /><span />
+        </span>
+      )}
+    </Box>
+  );
+}

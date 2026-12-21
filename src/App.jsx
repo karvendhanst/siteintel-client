@@ -1,26 +1,21 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import NdeCommonLoader from './loader/NdeCommonLoader';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { WebsiteProvider } from './contexts/WebsiteContext';
 import { AppShell } from './layouts/AppShell';
 import AuthPage from './features/auth/AuthPage';
-import WebsiteAnalytics from './features/website-analytics/WebsiteAnalytics';
-import DomainsPage from './features/domains/DomainsPage';
+const WebsiteAnalytics = lazy(() => import('./features/website-analytics/WebsiteAnalytics'));
+const DomainsPage = lazy(() => import('./features/domains/DomainsPage'));
 import OverviewPage from './pages/OverviewPage';
-import SiteAuditPage from './pages/SiteAuditPage';
-import {
-  BillingPage,
-  IssuesPage,
-  ReportsPage,
-  SettingsPage,
-  WorkspacePage,
-} from './pages/PlaceholderPages';
+const SiteAuditPage = lazy(() => import('./pages/SiteAuditPage'));
+
 
 const AppRoutes = () => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <NdeCommonLoader height="100vh" title="Loading SiteIntel…" />;
+    return <NdeCommonLoader immediate height="100dvh" title="Loading SiteIntel…" />;
   }
 
   if (!user) {
@@ -30,6 +25,7 @@ const AppRoutes = () => {
   return (
     <WebsiteProvider>
       <AppShell>
+        <Suspense fallback={<NdeCommonLoader height="calc(100dvh - 112px)" />}>
         <Routes>
           <Route path="/" element={<Navigate to="/overview" replace />} />
           <Route path="/overview" element={<OverviewPage />} />
@@ -39,13 +35,9 @@ const AppRoutes = () => {
           <Route path="/audit" element={<SiteAuditPage />} />
           <Route path="/audit/:auditId" element={<SiteAuditPage />} />
           <Route path="/audit/:auditId/lighthouse/:runId" element={<SiteAuditPage />} />
-          <Route path="/issues" element={<IssuesPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/workspace" element={<WorkspacePage />} />
-          <Route path="/billing" element={<BillingPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
+        </Suspense>
       </AppShell>
     </WebsiteProvider>
   );

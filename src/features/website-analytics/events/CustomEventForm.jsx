@@ -1,10 +1,10 @@
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { memo, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
   Checkbox,
-  CircularProgress,
   Divider,
   FormControlLabel,
   IconButton,
@@ -72,7 +72,7 @@ const validate = (name, conditions) => {
 
 const Section = ({ title, description, children }) => (
   <Box>
-    <Typography variant="body1" fontWeight={600}>
+    <Typography variant="body1" fontWeight={500}>
       {title}
     </Typography>
     {description && (
@@ -111,7 +111,7 @@ const MatchPreview = ({ conditions }) => {
   if (!settled || preview.isLoading || preview.isFetching) {
     return (
       <Stack direction="row" spacing={1} alignItems="center">
-        <CircularProgress size={16} />
+        <NdeCommonLoader height="auto" />
         <Typography variant="body2" color="text.secondary">
           Checking recent events…
         </Typography>
@@ -234,13 +234,13 @@ const CustomEventForm = ({ definition, onClose }) => {
         <IconButton size="small" aria-label="Back to events" onClick={onClose}>
           <ArrowBackIcon fontSize="small" />
         </IconButton>
-        <Typography variant="body1" fontWeight={600} sx={{ flex: 1, minWidth: 0 }} noWrap>
+        <Typography variant="body1" fontWeight={500} sx={{ flex: 1, minWidth: 0 }} noWrap>
           {isEdit ? `Edit ${definition.name}` : 'Create custom event'}
         </Typography>
         <Button onClick={onClose} disabled={save.isPending}>
           Cancel
         </Button>
-        <Button variant="contained" onClick={submit} disabled={save.isPending || !canSave}>
+        <Button variant="contained" onClick={submit} loading={save.isPending} disabled={!canSave}>
           {isEdit ? 'Save' : 'Create'}
         </Button>
       </Stack>
@@ -257,7 +257,7 @@ const CustomEventForm = ({ definition, onClose }) => {
               <Typography
                 variant="small"
                 color="text.secondary"
-                fontWeight={600}
+                fontWeight={500}
                 component="label"
                 htmlFor="custom-event-name"
                 sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
@@ -288,7 +288,7 @@ const CustomEventForm = ({ definition, onClose }) => {
               description="Create a custom event when another event matches ALL of the following conditions."
             >
               {paramsQuery.isLoading ? (
-                <CircularProgress size={20} />
+                <NdeCommonLoader height="auto" />
               ) : (
                 <Stack spacing={2}>
                   {conditions.map((condition, index) => (

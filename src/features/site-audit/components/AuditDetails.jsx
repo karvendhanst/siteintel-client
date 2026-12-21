@@ -1,3 +1,4 @@
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -26,7 +27,7 @@ import LighthouseTab from './LighthouseTab.jsx';
 
 const ACTIVE = new Set(['queued', 'running', 'cancelling']);
 
-export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack, onOpenLighthouseReport }) {
+export default function AuditDetails({ auditId, initialTab = 'issues', onBack, onOpenLighthouseReport }) {
   const [tab, setTab] = useState(initialTab);
   const [audit, setAudit] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -125,7 +126,7 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
   };
 
   if (loading && !audit) {
-    return null;
+    return <NdeCommonLoader title="Loading audit" />;
   }
 
   if (error && !audit) {
@@ -155,13 +156,13 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
         alignItems={{ xs: 'flex-start', md: 'center' }}
         spacing={2}
       >
-        <Stack direction="row" spacing={1.5} alignItems="center">
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "flex-start", sm: "center" }} sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
           <Button size="small" startIcon={<ArrowBackIcon />} onClick={onBack}>
             Back
           </Button>
           <Box>
-            <Stack direction="row" spacing={1.25} alignItems="center">
-              <Typography variant="body1" fontWeight={600}>
+            <Stack direction="row" spacing={1.25} alignItems="center" useFlexGap flexWrap="wrap">
+              <Typography variant="body1" fontWeight={500}>
                 {host}
               </Typography>
              <Chip
@@ -172,10 +173,10 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
 
     bgcolor: (theme) =>
@@ -200,7 +201,7 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
           </Box>
         </Stack>
 
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
           {isActive && (
             <Button
               color="warning"
@@ -220,7 +221,7 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
           <CardContent sx={{ py: 2 }}>
             <Stack spacing={1}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-                <Typography variant="body2" fontWeight={600}>
+                <Typography variant="body2" fontWeight={500}>
                   Phase: {audit.currentPhase || 'running'} · {audit.pagesCrawled ?? 0}
                   {audit.pagesTotal ? ` / ${audit.pagesTotal}` : ''} pages crawled
                   {audit.lighthouse?.total > 0
@@ -228,16 +229,16 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
                     : ''}
                 </Typography>
                 {pct != null && (
-                  <Typography variant="body2" fontWeight={700}>
+                  <Typography variant="body2" fontWeight={500}>
                     {pct}%
                   </Typography>
                 )}
               </Stack>
-              <LinearProgress
-                variant={pct != null ? 'determinate' : 'indeterminate'}
-                value={pct ?? 0}
-                sx={{ height: 8, borderRadius: 4 }}
-              />
+              {pct == null ? (
+                <NdeCommonLoader title="Preparing audit" height={48} />
+              ) : (
+                <LinearProgress variant="determinate" value={pct} sx={{ height: 8, borderRadius: 1 }} />
+              )}
             </Stack>
           </CardContent>
         </Card>
@@ -288,7 +289,7 @@ export default function AuditWorkspace({ auditId, initialTab = 'issues', onBack,
 
       {/* Tabs */}
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={tab} onChange={(_e, val) => setTab(val)} variant="scrollable" scrollButtons="auto">
+        <Tabs value={tab} onChange={(_e, val) => setTab(val)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile>
           <Tab value="issues" label="Issues & Warnings" />
           <Tab value="pages" label="Pages & Crawlability" />
           <Tab value="lighthouse" label="Lighthouse & Screenshots" />
@@ -335,7 +336,7 @@ function KpiCard({ title, value, icon, onClick }) {
           </Typography>
           {icon}
         </Stack>
-        <Typography variant="h5" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Typography variant="body1" fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>
           {value}
         </Typography>
       </CardContent>

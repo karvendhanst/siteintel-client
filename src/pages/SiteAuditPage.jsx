@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Stack } from '@mui/material';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Stack, Button } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { siteAuditApi } from '../features/site-audit/api/siteAuditApi';
 import { useAuditEvents } from '../features/site-audit/hooks/useAuditEvents';
 import { useWebsites } from '../contexts/WebsiteContext';
 import HeroLauncher from '../features/site-audit/components/HeroLauncher';
 import AuditHistoryList from '../features/site-audit/components/AuditHistoryList';
-import AuditWorkspace from '../features/site-audit/components/AuditWorkspace';
+import AuditDetails from '../features/site-audit/components/AuditDetails';
 import LighthouseReportPage from '../features/site-audit/components/LighthouseReportPage';
 
 export default function SiteAuditPage() {
@@ -14,26 +15,16 @@ export default function SiteAuditPage() {
   const navigate = useNavigate();
   const { selectedDomainId } = useWebsites();
 
-  const [audits, setAudits] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [workspaceInitialTab, setWorkspaceInitialTab] = useState('issues');
+  const client = useQueryClient();
+  const historyKey = ['audit-history', selectedDomainId];
+  const [detailsInitialTab, setDetailsInitialTab] = useState('issues');
+  const { data: audits = [], isLoading: loading, isError, refetch: fetchAudits } = useQuery({
+    queryKey: historyKey,
+    queryFn: () => siteAuditApi.listAudits({ limit: 50, projectId: selectedDomainId }),
+    enabled: !auditId && Boolean(selectedDomainId),
+  });
 
-  const fetchAudits = useCallback(async () => {
-    try {
-      const list = await siteAuditApi.listAudits({ limit: 50 });
-      setAudits(Array.isArray(list) ? list : []);
-    } catch {
-      // keep existing state on transient error
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchAudits();
-  }, [fetchAudits]);
-
-  useAuditEvents(siteAuditApi.getAllAuditsStreamUrl(), {
+  useAuditEvents(siteAuditApi.getAllAuditsStreamUrl(selectedDomainId), {
     enabled: !auditId,
     onEvent: (evt) => {
       if (!evt || evt.type === 'connected') return;
@@ -47,7 +38,7 @@ export default function SiteAuditPage() {
         return;
       }
       if (evt.auditId) {
-        setAudits((prev) =>
+        client.setQueryData(historyKey, (prev = []) =>
           prev.map((a) =>
             a.id === evt.auditId
               ? {
@@ -67,9 +58,9 @@ export default function SiteAuditPage() {
   const handleStartAudit = async (payload) => {
     const res = await siteAuditApi.startAudit({
       ...payload,
-      projectId: selectedDomainId || undefined,
+      projectId: selectedDomainId,
     });
-    await fetchAudits();
+    client.invalidateQueries({ queryKey: ['overview-audits'] });
     if (res?.auditId) {
       navigate(`/audit/${encodeURIComponent(res.auditId)}`);
     }
@@ -92,7 +83,7 @@ export default function SiteAuditPage() {
         auditId={auditId}
         runId={runId}
         onBack={() => {
-          setWorkspaceInitialTab('lighthouse');
+          setDetailsInitialTab('lighthouse');
           navigate(`/audit/${encodeURIComponent(auditId)}`);
         }}
       />
@@ -101,13 +92,12 @@ export default function SiteAuditPage() {
 
   if (auditId) {
     return (
-      <AuditWorkspace
-        key={`${auditId}:${workspaceInitialTab}`}
+      <AuditDetails
+        key={`${auditId}:${detailsInitialTab}`}
         auditId={auditId}
-        initialTab={workspaceInitialTab}
+        initialTab={detailsInitialTab}
         onBack={() => {
           navigate('/audit');
-          fetchAudits();
         }}
         onOpenLighthouseReport={(targetAuditId, targetRunId) =>
           navigate(`/audit/${encodeURIComponent(targetAuditId)}/lighthouse/${encodeURIComponent(targetRunId)}`)
@@ -118,15 +108,15 @@ export default function SiteAuditPage() {
 
   return (
     <Stack spacing={3}>
-      <HeroLauncher onStarted={handleStartAudit} />
-      <AuditHistoryList
+      <HeroLauncher key={selectedDomainId} onStarted={handleStartAudit} />
+      {isError ? <Button onClick={() => fetchAudits()}>Retry loading audit history</Button> : <AuditHistoryList
         audits={audits}
         loading={loading}
         onOpen={(id) => navigate(`/audit/${encodeURIComponent(id)}`)}
         onCancel={handleCancelAudit}
         onDelete={handleDeleteAudit}
-        onRefresh={fetchAudits}
-      />
+        onRefresh={() => fetchAudits()}
+      />}
     </Stack>
   );
 }

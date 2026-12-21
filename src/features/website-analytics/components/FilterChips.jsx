@@ -25,14 +25,14 @@ const FilterChip = ({ filter, onRemove }) => (
       flexShrink: 0,
     }}
   >
-    <Typography variant="body2" fontWeight={700} noWrap>
+    <Typography variant="body2" fontWeight={500} noWrap>
       {WEB_DIMENSIONS[filter.dimension].label}
     </Typography>
     <Typography variant="body2" color="text.secondary" noWrap>
       {operatorLabel(filter.operator)}
     </Typography>
     <DimensionIcon dimension={filter.dimension} value={filter.value} />
-    <Typography variant="body2" fontWeight={600} noWrap title={filter.value} sx={{ minWidth: 0 }}>
+    <Typography variant="body2" fontWeight={500} noWrap title={filter.value} sx={{ minWidth: 0 }}>
       {filter.value}
     </Typography>
     <IconButton

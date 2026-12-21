@@ -11,17 +11,17 @@ const BreakdownRowTooltip = ({ dimension, row }) => (
         dimension={dimension}
         value={row.value}
         code={row.code}
-        fontWeight={700}
+        fontWeight={500}
         parents={placeParents(dimension, row)}
         showFullValue={false}
       />
     </Box>
     <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={3}>
       <Stack direction="row" alignItems="center" spacing={1}>
-        <Box sx={{ width: 10, height: 10, borderRadius: '3px', bgcolor: 'primary.main' }} />
+        <Box sx={{ width: 10, height: 10, borderRadius: 1, bgcolor: 'primary.main' }} />
         <Typography variant="body2">Visitors</Typography>
       </Stack>
-      <Typography variant="body2" fontWeight={600} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+      <Typography variant="body2" fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>
         {formatWebMetric('visitors', row.visitors)}
       </Typography>
     </Stack>

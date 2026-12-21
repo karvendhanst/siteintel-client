@@ -1,3 +1,5 @@
+import { responsiveTable } from '../../../components/responsiveTable';
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -58,6 +60,7 @@ export default function LighthouseTab({ auditId, onOpenReport }) {
     <Stack spacing={2.5}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <ToggleButtonGroup
+          sx={{ flexWrap: "wrap" }}
           size="small"
           exclusive
           value={strategy}
@@ -75,6 +78,7 @@ export default function LighthouseTab({ auditId, onOpenReport }) {
 
       {error && <Alert severity="error">{error}</Alert>}
 
+      {loading && !runs.length && <NdeCommonLoader title="Loading reports" />}
       {!loading && runs.length === 0 && (
         <Alert severity="info">
           No Lighthouse runs recorded for this audit yet.
@@ -84,7 +88,7 @@ export default function LighthouseTab({ auditId, onOpenReport }) {
       {runs.length > 0 && (
         <Card>
           <TableContainer>
-            <Table size="small">
+            <Table sx={responsiveTable(["",""], 'sm')} size="small">
               <TableHead>
                 <TableRow>
                   <TableCell>URL</TableCell>
@@ -96,7 +100,7 @@ export default function LighthouseTab({ auditId, onOpenReport }) {
               <TableBody>
                 {runs.map((run) => {
                   const runId = run.id || run._id;
-                  const reportHref = `/audits/${encodeURIComponent(auditId)}/lighthouse/${encodeURIComponent(runId)}`;
+                  const reportHref = `/audit/${encodeURIComponent(auditId)}/lighthouse/${encodeURIComponent(runId)}`;
                   return (
                     <TableRow key={runId} hover>
                       <TableCell>
@@ -118,7 +122,7 @@ export default function LighthouseTab({ auditId, onOpenReport }) {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 0.5,
-                            fontWeight: 600,
+                            fontWeight: 500,
                            
                           }}
                         >

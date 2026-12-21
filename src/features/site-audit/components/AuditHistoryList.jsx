@@ -1,3 +1,5 @@
+import { responsiveTable } from '../../../components/responsiveTable';
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import {
   Avatar,
   Box,
@@ -31,7 +33,7 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
     <Card>
       <CardHeader
         title={
-          <Typography variant="body1" sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" sx={{ fontWeight: 500 }}>
             Recent Audits
           </Typography>
         }
@@ -49,7 +51,7 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
         }
       />
       <TableContainer>
-      <Table>
+      <Table sx={responsiveTable(["","Status","Health","Pages","Critical issues","Started",""], 'md')}>
           <TableHead>
             <TableRow>
               <TableCell>Domain</TableCell>
@@ -62,13 +64,18 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
             </TableRow>
           </TableHead>
           <TableBody>
+              {loading && !audits.length && (
+                <TableRow>
+                  <TableCell colSpan={7}><NdeCommonLoader height={96} /></TableCell>
+                </TableRow>
+              )}
             {audits.length === 0 && !loading && (
               <TableRow>
                 <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                   <Stack alignItems="center" justifyContent="center" spacing={1}>
                     <LanguageOutlinedIcon fontSize="large" color="disabled" />
                     <Typography variant="body2" color="text.secondary">
-                      Enter a domain name above to launch your first site audit.
+                      Run an audit to check this domain for technical issues.
                     </Typography>
                   </Stack>
                 </TableCell>
@@ -95,13 +102,13 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
                           height: 34,
                           bgcolor: 'primary.main',
                           fontSize: 14,
-                          fontWeight: 700,
+                          fontWeight: 500,
                         }}
                       >
                         <LanguageIcon fontSize="small" />
                       </Avatar>
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="body1" fontWeight={600} noWrap>
+                        <Typography variant="body1" fontWeight={500} noWrap>
                           {host}
                         </Typography>
                         <Typography variant="body2" color="text.secondary" noWrap sx={{ display: 'block', maxWidth: 280 }}>
@@ -120,10 +127,10 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
     bgcolor: (theme) => {
       const palette = theme.palette[meta.color] || theme.palette.grey;
@@ -151,10 +158,10 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 700,
+    fontWeight: 500,
     letterSpacing: '0.1px',
     fontVariantNumeric: 'tabular-nums',
     bgcolor: `${scoreHex(audit.healthScore)}18`,
@@ -186,10 +193,10 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 700,
+    fontWeight: 500,
     letterSpacing: '0.1px',
     fontVariantNumeric: 'tabular-nums',
     bgcolor: (theme) => {

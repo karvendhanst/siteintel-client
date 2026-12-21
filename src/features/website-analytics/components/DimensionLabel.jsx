@@ -100,7 +100,7 @@ export const CountryFlag = ({ code, size = 16 }) =>
       svg
       countryCode={code}
       aria-hidden
-      style={{ width: size, height: size * 0.75, borderRadius: 1, flexShrink: 0, filter: 'none' }}
+      style={{ width: size, height: size * 0.75, borderRadius: '4px', flexShrink: 0, filter: 'none' }}
     />
   ) : (
     <PublicOutlinedIcon sx={{ ...iconSx, fontSize: size }} />

@@ -50,7 +50,7 @@ const AiRow = ({ row, max, onSelect }) => (
         height: ROW_HEIGHT - 4,
         mb: '4px',
         px: 1.25,
-        borderRadius: '6px',
+        borderRadius: 1,
         justifyContent: 'space-between',
         overflow: 'hidden',
       }}
@@ -60,7 +60,7 @@ const AiRow = ({ row, max, onSelect }) => (
           position: 'absolute',
           inset: 0,
           width: `${max > 0 ? Math.max((row.visitors / max) * 100, 1) : 0}%`,
-          borderRadius: '6px',
+          borderRadius: 1,
           bgcolor: alpha(theme.palette.primary.main, 0.14),
           transition: 'width 300ms ease',
         })}
@@ -69,7 +69,7 @@ const AiRow = ({ row, max, onSelect }) => (
         <DimensionLabel dimension={DIMENSION} value={row.value} showFullValue={false} />
       </Box>
       <Stack direction="row" spacing={2} sx={{ position: 'relative' }}>
-        <Typography variant="body2" fontWeight={600} sx={{ fontVariantNumeric: 'tabular-nums' }}>
+        <Typography variant="body2" fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>
           {formatNumber(row.visitors, { compact: true })}
         </Typography>
         <Typography
@@ -77,7 +77,7 @@ const AiRow = ({ row, max, onSelect }) => (
           color="text.secondary"
           sx={{ fontVariantNumeric: 'tabular-nums', minWidth: 36, textAlign: 'right' }}
         >
-          {row.share == null ? '—' : `${Math.round(row.share)}%`}
+          {row.share == null ? 'Not available' : `${Math.round(row.share)}%`}
         </Typography>
       </Stack>
     </ButtonBase>
@@ -138,7 +138,7 @@ const AiReferralsCard = ({ onExpand }) => {
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
         <Stack direction="row" alignItems="center" spacing={1} minWidth={0}>
           <AutoAwesomeOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-          <Typography variant="body2" fontWeight={600} noWrap>
+          <Typography variant="body2" fontWeight={500} noWrap>
             AI referrals
           </Typography>
           {share != null && share > 0 && (

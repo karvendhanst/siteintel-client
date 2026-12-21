@@ -94,7 +94,7 @@ const MapCard = () => (
     }}
   >
     <Stack direction="row" alignItems="baseline" spacing={1.25} sx={{ mb: 1.5 }}>
-      <Typography variant="body2" fontWeight={600}>
+      <Typography variant="body2" fontWeight={500}>
         Map
       </Typography>
       <Typography variant="small" color="text.secondary">

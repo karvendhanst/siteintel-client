@@ -5,8 +5,8 @@ import { domainsApi } from '../services/domainsApi';
 const WebsiteContext = createContext(null);
 
 export const WebsiteProvider = ({ children }) => {
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ['siteintel-domains'],
+  const { data, isError, isLoading, refetch } = useQuery({
+    queryKey: ['domains', 'list'],
     queryFn: () => domainsApi.list(),
     staleTime: 30_000,
   });
@@ -16,41 +16,30 @@ export const WebsiteProvider = ({ children }) => {
     return Array.isArray(raw) ? raw : [];
   }, [data]);
 
-  const [selectedDomainId, setSelectedDomainId] = useState(() =>
+  const verified = useMemo(() => websites.filter(w =>
+    w.isActive && w.verificationStatus === 'verified'
+  ), [websites]);
+  const [preferred, selectWebsite] = useState(() =>
     localStorage.getItem('siteintel_selected_domain') || ''
   );
-
+  const selectedWebsite = verified.find(w => w.domainId === preferred) || verified[0];
+  const selectedDomainId = selectedWebsite?.domainId;
   useEffect(() => {
-    if (!websites.length) return;
-    const exists = websites.some((w) => w.domainId === selectedDomainId);
-    if (!exists) {
-      const next = websites[0].domainId;
-      setSelectedDomainId(next);
-      localStorage.setItem('siteintel_selected_domain', next);
+    if (selectedDomainId) {
+      localStorage.setItem('siteintel_selected_domain', selectedDomainId);
+      if (preferred !== selectedDomainId) selectWebsite(selectedDomainId);
     }
-  }, [websites, selectedDomainId]);
-
-  const selectWebsite = (domainId) => {
-    setSelectedDomainId(domainId);
-    if (domainId) {
-      localStorage.setItem('siteintel_selected_domain', domainId);
-    } else {
-      localStorage.removeItem('siteintel_selected_domain');
-    }
-  };
-
-  const selectedWebsite = useMemo(
-    () => websites.find((w) => w.domainId === selectedDomainId) || null,
-    [websites, selectedDomainId]
-  );
+  }, [selectedDomainId, preferred]);
 
   return (
     <WebsiteContext.Provider
       value={{
         websites,
+        verified,
         selectedDomainId,
         selectedWebsite,
         selectWebsite,
+        websiteError: isError,
         loadingWebsites: isLoading,
         refreshWebsites: refetch,
       }}

@@ -41,7 +41,7 @@ const PanelState = ({ query, empty, children }) => {
   if (query.isError && !query.data) {
     return <WidgetState state="error" onRetry={query.refetch} minHeight={PANEL_HEIGHT} />;
   }
-  if (empty) return <WidgetState state="empty" minHeight={PANEL_HEIGHT} />;
+  if (empty) return <WidgetState title="No matching activity" minHeight={112} />;
   return children;
 };
 
@@ -83,7 +83,7 @@ const VisitorsPanel = () => {
                     <Box minWidth={0}>
                       <Stack direction="row" spacing={0.75} alignItems="center">
                         <CountryFlag code={row.countryCode} size={14} />
-                        <Typography variant="body2" fontWeight={600} noWrap>
+                        <Typography variant="body2" fontWeight={500} noWrap>
                           {visitorPlace(row)}
                         </Typography>
                       </Stack>
@@ -192,7 +192,7 @@ const CtaClicksPanel = () => {
             {data?.rows.map(row => (
               <TableRow key={ctaRowKey(row)} hover sx={tableBodyRowSx}>
                 <TableCell sx={{ minWidth: 200, maxWidth: 320 }}>
-                  <Typography variant="body2" fontWeight={600} noWrap title={row.elementText}>
+                  <Typography variant="body2" fontWeight={500} noWrap title={row.elementText}>
                     {row.elementText}
                   </Typography>
                   <Typography variant="small" color="text.secondary" component="p">
@@ -211,13 +211,13 @@ const CtaClicksPanel = () => {
                     noWrap
                     title={row.href || undefined}
                   >
-                    {row.href || '—'}
+                    {row.href || 'No destination'}
                   </Typography>
                 </TableCell>
                 <TableCell align="right">{formatNumber(row.clicks)}</TableCell>
                 <TableCell align="right">{formatNumber(row.users)}</TableCell>
                 <TableCell align="right">
-                  {row.clickRate == null ? '—' : `${row.clickRate.toFixed(1)}%`}
+                  {row.clickRate == null ? 'Not available' : `${row.clickRate.toFixed(1)}%`}
                 </TableCell>
               </TableRow>
             ))}
@@ -242,7 +242,7 @@ const ShareList = ({ title, rows }) => {
   const max = Math.max(...rows.map(row => row.visits), 1);
   return (
     <Box>
-      <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
+      <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
         {title}
       </Typography>
       {rows.map(row => (
@@ -251,16 +251,16 @@ const ShareList = ({ title, rows }) => {
             <Typography variant="body2" noWrap>
               {row.value}
             </Typography>
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" fontWeight={500}>
               {formatNumber(row.visits)}
             </Typography>
           </Stack>
-          <Box sx={{ height: 6, borderRadius: 3, bgcolor: 'action.hover', mt: 0.5 }}>
+          <Box sx={{ height: 6, borderRadius: 1, bgcolor: 'action.hover', mt: 0.5 }}>
             <Box
               sx={{
                 height: '100%',
                 width: `${(row.visits / max) * 100}%`,
-                borderRadius: 3,
+                borderRadius: 1,
                 bgcolor: 'warning.main',
               }}
             />
@@ -324,7 +324,7 @@ const ActivityCard = () => {
         mb: 2.5,
       }}
     >
-      <Stack direction="row" spacing={2} role="tablist" sx={{ mb: 2 }}>
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap role="tablist" sx={{ mb: 2 }}>
         {TABS.map(tab => (
           <ButtonBase
             key={tab.id}
@@ -332,11 +332,11 @@ const ActivityCard = () => {
             aria-pressed={tab.id === active}
             sx={{
               typography: 'body2',
-              fontWeight: tab.id === active ? 600 : 500,
+              fontWeight: tab.id === active ? 500 : 400,
               color: tab.id === active ? 'text.primary' : 'text.secondary',
               px: 0.5,
               py: 0.25,
-              borderRadius: '6px',
+              borderRadius: 1,
             }}
           >
             {tab.label}

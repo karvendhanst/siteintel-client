@@ -8,6 +8,7 @@ import {
   Tooltip,
   Typography,
   alpha,
+  useMediaQuery,
 } from '@mui/material';
 import { useShallow } from 'zustand/react/shallow';
 import {
@@ -24,41 +25,26 @@ import { formatBucket, formatWebMetric } from '../format';
 import { useWebRealtime, useWebSummary, useWebTimeseries } from '../hooks/useWebAnalytics';
 import useWebAnalyticsStore from '../store/useWebAnalyticsStore';
 
-const CHART_HEIGHT = 320;
 
-const tileSx = { px: 2, py: 1.5, minWidth: 0, borderRadius: 1 };
+
+const tileSx = { px: { xs: 1, sm: 2 }, py: 1.5, minWidth: 0, borderRadius: 1 };
 
 const LiveTile = () => {
   const { data, isLoading } = useWebRealtime();
   return (
     <Tooltip title="Visitors with your website open right now" placement="top-start">
       <Box sx={{ ...tileSx, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <Typography variant="body2" color="text.secondary" fontWeight={500} noWrap>
+        <Typography variant="body2" color="text.secondary" fontWeight={500}>
           Users right now
         </Typography>
         <Typography
-          variant="h5"
-          fontWeight={600}
+          variant="body1"
+          fontWeight={500}
           sx={{ fontVariantNumeric: 'tabular-nums', my: 0.25 }}
         >
-          {isLoading ? '–' : formatNumber(data?.activeVisitors ?? 0)}
+          {isLoading ? null : data?.activeVisitors == null ? 'Unavailable' : formatNumber(data.activeVisitors)}
         </Typography>
-        <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minHeight: 18 }}>
-          <Box
-            sx={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              bgcolor: 'success.main',
-              '@keyframes webLivePulse': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.35 } },
-              animation: 'webLivePulse 2s ease-in-out infinite',
-              '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-            }}
-          />
-          <Typography variant="small" fontWeight={600} color="success.main">
-            Live
-          </Typography>
-        </Stack>
+
       </Box>
     </Tooltip>
   );
@@ -79,7 +65,7 @@ const MetricTab = ({ metric, selected, onSelect, hint }) => {
           flexDirection: 'column',
           alignItems: 'flex-start',
           textAlign: 'left',
-          px: 2,
+          px: { xs: 1, sm: 2 },
           py: 1.5,
           minWidth: 0,
           width: '100%',
@@ -88,28 +74,17 @@ const MetricTab = ({ metric, selected, onSelect, hint }) => {
           '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.04) },
         })}
       >
-        <Typography variant="body2" color="text.secondary" fontWeight={500} noWrap maxWidth="100%">
+        <Typography variant="body2" color="text.secondary" fontWeight={500} maxWidth="100%">
           {definition.label}
         </Typography>
         <Typography
-          variant="h5"
-          fontWeight={600}
+          variant="body1"
+          fontWeight={500}
           sx={{ fontVariantNumeric: 'tabular-nums', my: 0.25 }}
         >
-          {metric.value == null ? (
-            <Box
-              component="span"
-              sx={{ color: 'text.disabled', fontSize: '1rem', fontWeight: 400 }}
-            >
-              –
-            </Box>
-          ) : (
-            formatWebMetric(metric.key, metric.value, { compact: true })
-          )}
+          {metric.value == null ? 'No visits' : formatWebMetric(metric.key, metric.value, { compact: true })}
         </Typography>
-        <Box sx={{ minHeight: 18 }}>
-          <ChangeIndicator change={metric.change} goodWhen={definition.goodWhen || 'up'} />
-        </Box>
+        <ChangeIndicator value={metric.change} goodWhen={definition.goodWhen || 'up'} />
       </ButtonBase>
     </Tooltip>
   );
@@ -158,6 +133,7 @@ const ChartTooltip = ({ point, metricKey, interval, compare, conversionsConfigur
 
 const TrafficChart = ({ metricKey }) => {
   const { data, meta, isLoading, isError, refetch } = useWebTimeseries();
+  const chartHeight = useMediaQuery(theme => theme.breakpoints.down('sm')) ? 192 : 320;
   const compare = Boolean(meta?.previous);
 
   const points = useMemo(
@@ -175,9 +151,9 @@ const TrafficChart = ({ metricKey }) => {
   );
   const conversionsConfigured = (data?.points || []).some(point => point.conversions != null);
 
-  if (isLoading) return <WidgetLoading height={`${CHART_HEIGHT}px`} />;
+  if (isLoading) return <WidgetLoading height={`${chartHeight}px`} />;
   if (isError && !data)
-    return <WidgetState state="error" onRetry={refetch} minHeight={CHART_HEIGHT} />;
+    return <WidgetState state="error" onRetry={refetch} minHeight={chartHeight} />;
 
   const interval = data?.interval;
 
@@ -190,7 +166,7 @@ const TrafficChart = ({ metricKey }) => {
         spacing={1.5}
         sx={{ mb: 1 }}
       >
-        <Typography variant="body2" fontWeight={600} color="text.secondary" noWrap>
+        <Typography variant="body2" fontWeight={500} color="text.secondary" noWrap>
           {WEB_METRICS[metricKey].label}
         </Typography>
         <IntervalSelect />
@@ -201,7 +177,7 @@ const TrafficChart = ({ metricKey }) => {
         segments={metricKey === 'visitors' ? VISITOR_SEGMENTS : []}
         barLayout="grouped"
         showPrevious={compare}
-        height={CHART_HEIGHT}
+        height={chartHeight}
         xFormatter={value => formatBucket(value, interval)}
         renderTooltip={point => (
           <ChartTooltip
@@ -254,9 +230,11 @@ const TrafficOverview = () => {
   const summary = useWebSummary();
   const metrics = useMemo(() => {
     const byKey = new Map((summary.data?.metrics || []).map(metric => [metric.key, metric]));
-    return KPI_METRICS.map(key => byKey.get(key) || { key, value: null, change: null });
+    return KPI_METRICS.map(key => byKey.get(key)).filter(metric =>
+      metric && (metric.value != null || metric.previous != null)
+    );
   }, [summary.data]);
-  const metricKey = KPI_METRICS.includes(chartMetric) ? chartMetric : 'visitors';
+  const metricKey = metrics.some(metric => metric.key === chartMetric) ? chartMetric : metrics[0]?.key || 'visitors';
 
   return (
     <Box
@@ -278,9 +256,10 @@ const TrafficOverview = () => {
           gap: 0.5,
           gridTemplateColumns: {
             xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(auto-fit, minmax(128px, 1fr))',
+            sm: 'repeat(4, minmax(0, 1fr))',
+            lg: 'repeat(' + (metrics.length + 1) + ', minmax(0, 1fr))',
           },
-          alignItems: 'stretch',
+          alignItems: 'start',
         }}
       >
         <Box sx={{ borderRight: { sm: '1px solid' }, borderColor: { sm: 'divider' } }}>

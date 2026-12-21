@@ -64,18 +64,18 @@ const WorldMap = ({
               <Stack direction="row" alignItems="center" justifyContent="space-between" mb={0.5}>
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <ReactCountryFlag countryCode={code} svg style={{ width: 18, height: 14 }} />
-                  <Typography variant="body2" fontWeight={isSelected ? 700 : 500}>
+                  <Typography variant="body2" fontWeight={isSelected ? 500 : 400}>
                     {name}
                   </Typography>
                 </Stack>
-                <Typography variant="body2" fontWeight={600}>
+                <Typography variant="body2" fontWeight={500}>
                   {new Intl.NumberFormat().format(count)}
                 </Typography>
               </Stack>
               <LinearProgress
                 variant="determinate"
                 value={Math.max(2, (count / max) * 100)}
-                sx={{ height: 6, borderRadius: 3 }}
+                sx={{ height: 6, borderRadius: 1 }}
               />
             </Box>
           );

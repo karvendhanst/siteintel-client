@@ -4,6 +4,7 @@ import {
   ButtonBase,
   Dialog,
   IconButton,
+  MenuItem,
   InputAdornment,
   Stack,
   Table,
@@ -50,7 +51,7 @@ const DimensionNav = ({ active, onSelect }) => (
   >
     {DIMENSION_GROUPS.map(group => (
       <Box key={group} sx={{ mb: 2 }}>
-        <Typography variant="body2" fontWeight={600} sx={{ px: 1, mb: 0.5 }}>
+        <Typography variant="body2" fontWeight={500} sx={{ px: 1, mb: 0.5 }}>
           {group}
         </Typography>
         {Object.entries(WEB_DIMENSIONS)
@@ -66,10 +67,10 @@ const DimensionNav = ({ active, onSelect }) => (
                 justifyContent: 'flex-start',
                 px: 1,
                 py: 0.6,
-                borderRadius: '6px',
+                borderRadius: 1,
                 typography: 'body2',
                 color: key === active ? 'text.primary' : 'text.secondary',
-                fontWeight: key === active ? 600 : 400,
+                fontWeight: key === active ? 500 : 400,
                 bgcolor: key === active ? 'action.selected' : 'transparent',
                 '&:hover': { bgcolor: 'action.hover' },
               }}
@@ -257,10 +258,18 @@ const DetailsDialog = ({ dimension, onClose, onDimensionChange }) => {
       PaperProps={{ sx: { height: { md: '85vh' }, borderRadius: { md: 1 } } }}
     >
       {dimension && (
-        <Stack direction={{ xs: 'column', md: 'row' }} sx={{ height: '100%', p: 2.5, gap: 2 }}>
-          <DimensionNav active={dimension} onSelect={onDimensionChange} />
+        <Stack direction={{ xs: 'column', md: 'row' }} sx={{ height: '100%', p: { xs: 1.5, md: 2.5 }, gap: 1 }}>
+          {!fullScreen && <DimensionNav active={dimension} onSelect={onDimensionChange} />}
           <Stack sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>
             <Stack direction="row" justifyContent="flex-end" sx={{ mb: 0.5 }}>
+              {fullScreen && (
+                <TextField select size="small" fullWidth value={dimension}
+                  inputProps={{ 'aria-label': 'Dimension' }} onChange={e => onDimensionChange(e.target.value)}>
+                  {Object.entries(WEB_DIMENSIONS).map(([key, item]) =>
+                    <MenuItem key={key} value={key}>{item.label}</MenuItem>
+                  )}
+                </TextField>
+              )}
               <IconButton onClick={onClose} aria-label="Close details" size="small">
                 <CloseIcon fontSize="small" />
               </IconButton>

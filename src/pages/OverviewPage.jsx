@@ -1,30 +1,13 @@
-import { useMemo } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material';
-import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
-import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined';
-import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
-import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
+import { responsiveTable } from '../components/responsiveTable';
+import NdeCommonLoader from '../loader/NdeCommonLoader';
+import { Box, Button, Card, CardContent, Chip, Stack, Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import ArrowForwardOutlinedIcon from '@mui/icons-material/ArrowForwardOutlined';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useWebsites } from '../contexts/WebsiteContext';
 import { siteAuditApi } from '../features/site-audit/api/siteAuditApi';
-import { EmptyState, KpiCard } from '../components/common/DashboardPrimitives';
+import { EmptyState } from '../components/common/DashboardPrimitives';
 
 const STATUS_COLOR = {
   completed: 'success',
@@ -37,98 +20,58 @@ const STATUS_COLOR = {
 
 export default function OverviewPage() {
   const navigate = useNavigate();
-  const { websites, loadingWebsites, selectedDomainId, selectedWebsite } = useWebsites();
-
-  const { data: audits = [], isLoading: loadingAudits } = useQuery({
-    queryKey: ['overview-audits', selectedDomainId],
-    queryFn: () => siteAuditApi.listAudits({ limit: 10 }),
+  const { verified, websites, loadingWebsites, websiteError, refreshWebsites } = useWebsites();
+  const { data: recentAudits = [], isLoading: loadingAudits, isError, refetch } = useQuery({
+    queryKey: ['overview-audits'],
+    queryFn: () => siteAuditApi.listAudits({ limit: 6 }),
+    staleTime: 15000,
   });
-
-  const verifiedCount = useMemo(
-    () => websites.filter((w) => w.verificationStatus === 'verified').length,
-    [websites]
-  );
-
-  const recentAudits = useMemo(() => (Array.isArray(audits) ? audits.slice(0, 6) : []), [audits]);
-
-  const completedAudits = recentAudits.filter((a) => a.status === 'completed');
-  const latestAudit = completedAudits[0] || recentAudits[0] || null;
-
+  const pending = websites.filter(w => w.verificationStatus !== 'verified');
   return (
     <Stack spacing={3}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1.5}>
-        <Box>
-          <Typography variant="h4">Overview</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Unified summary of your websites, audits, and visitor intelligence.
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1.5}>
-          <Button variant="outlined" onClick={() => navigate('/analytics')}>
-            Open Analytics
-          </Button>
-          <Button variant="contained" onClick={() => navigate('/audit')}>
-            Run Site Audit
-          </Button>
-        </Stack>
+      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between" gap={1}>
+        <Typography variant="body1" fontWeight={500} component="h1">Overview</Typography>
+        {verified.length > 0 && (
+          <Stack direction="row" spacing={1} sx={{ '& button': { whiteSpace: 'nowrap', px: { xs: 1.25, sm: 1.75 } } }}>
+            <Button variant="contained" onClick={() => navigate('/audit')}>Run site audit</Button>
+            <Button variant="outlined" onClick={() => navigate('/analytics')}>View analytics</Button>
+          </Stack>
+        )}
       </Stack>
-
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} lg={3}>
-          <KpiCard
-            label="Total Websites"
-            value={websites.length}
-            subtitle={selectedWebsite ? `Active: ${selectedWebsite.domainName || selectedWebsite.host}` : 'Add a website to begin'}
-            icon={<LanguageOutlinedIcon fontSize="small" />}
-            loading={loadingWebsites}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3}>
-          <KpiCard
-            label="Verified Domains"
-            value={verifiedCount}
-            subtitle={`${Math.max(websites.length - verifiedCount, 0)} pending verification`}
-            icon={<VerifiedOutlinedIcon fontSize="small" />}
-            tone="success"
-            loading={loadingWebsites}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3}>
-          <KpiCard
-            label="Total Audits"
-            value={recentAudits.length}
-            subtitle={latestAudit ? `Latest: ${latestAudit.status}` : 'No audits yet'}
-            icon={<FactCheckOutlinedIcon fontSize="small" />}
-            loading={loadingAudits}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={3}>
-          <KpiCard
-            label="Completed Audits"
-            value={completedAudits.length}
-            subtitle="Ready for review & export"
-            icon={<ReportProblemOutlinedIcon fontSize="small" />}
-            tone={completedAudits.length > 0 ? 'success' : 'warning'}
-            loading={loadingAudits}
-          />
-        </Grid>
-      </Grid>
-
-      <Card>
-        <CardContent sx={{ p: 2.5 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+      {websiteError ? <Button onClick={() => refreshWebsites()}>Retry loading websites</Button> :
+        !loadingWebsites && (
+          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1} justifyContent="space-between">
             <Box>
-              <Typography variant="h6">Recent Site Audits</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Latest scans across your workspace.
+              <Typography variant="body1" fontWeight={500}>{!websites.length ? 'Connect your first website' :
+                pending.length ? 'Verify website ownership' : 'Visitor analytics'}</Typography>
+              <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                {!websites.length ? 'Add a domain to track visits, traffic sources and conversions.' :
+                  pending.length ? [pending[0].domainName || pending[0].host, pending.length > 1 ? 'and ' + (pending.length - 1) + ' more' : '', 'awaiting verification.'].filter(Boolean).join(' ') :
+                  'See which pages attract visitors and which sources lead to conversions.'}
               </Typography>
             </Box>
-            <Button size="small" endIcon={<ArrowForwardOutlinedIcon />} onClick={() => navigate('/audit')}>
+            {(!websites.length || pending.length > 0) && (
+              <Button variant="outlined" onClick={() => navigate('/websites')}>
+                {websites.length ? 'Review setup' : 'Register domain'}
+              </Button>
+            )}
+          </Stack>
+        )}
+      {(verified.length > 0 || recentAudits.length > 0 || isError) && <Card>
+        <CardContent sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+            <Box>
+              <Typography variant="body1" fontWeight={500}>Recent audits</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Latest scans across all websites.
+              </Typography>
+            </Box>
+            <Button size="small" sx={{ flexShrink: 0 }} endIcon={<ArrowForwardOutlinedIcon />} onClick={() => navigate('/audit')}>
               View all
             </Button>
           </Stack>
 
-          {!loadingAudits && recentAudits.length === 0 ? (
+          {isError ? <Button onClick={() => refetch()}>Retry loading audits</Button> : loadingAudits ? <NdeCommonLoader title="Loading audits" height={96} /> : recentAudits.length === 0 && !verified.length ? null : recentAudits.length === 0 ? (
             <EmptyState
               title="No audits yet"
               description="Launch your first site audit to uncover technical SEO, accessibility, and performance issues."
@@ -140,12 +83,13 @@ export default function OverviewPage() {
             />
           ) : (
             <TableContainer>
-              <Table size="small">
+              <Table sx={responsiveTable(["","Status","Health","Critical issues","Created",""], 'md')} size="small">
                 <TableHead>
                   <TableRow>
                     <TableCell>Website URL</TableCell>
                     <TableCell>Status</TableCell>
-                    <TableCell>Pages Crawled</TableCell>
+                    <TableCell>Health</TableCell>
+                    <TableCell>Critical issues</TableCell>
                     <TableCell>Created</TableCell>
                     <TableCell align="right">Action</TableCell>
                   </TableRow>
@@ -164,15 +108,14 @@ export default function OverviewPage() {
                           variant="outlined"
                         />
                       </TableCell>
-                      <TableCell>
-                        {audit.pagesCrawled ?? 0} / {audit.pagesTotal || audit.config?.maxPages || 0}
-                      </TableCell>
+                      <TableCell>{audit.healthScore == null ? "N/A" : Math.round(audit.healthScore) + "/100"}</TableCell>
+                      <TableCell sx={{ color: audit.criticalIssues > 0 ? "error.main" : "inherit" }}>{audit.criticalIssues ?? "N/A"}</TableCell>
                       <TableCell>
                         {audit.createdAt ? new Date(audit.createdAt).toLocaleDateString() : '—'}
                       </TableCell>
                       <TableCell align="right">
                         <Button size="small" onClick={() => navigate(`/audit/${encodeURIComponent(audit.id)}`)}>
-                          Open
+                          {audit.criticalIssues > 0 ? "Review issues" : "Open"}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -182,7 +125,7 @@ export default function OverviewPage() {
             </TableContainer>
           )}
         </CardContent>
-      </Card>
+      </Card>}
     </Stack>
   );
 }

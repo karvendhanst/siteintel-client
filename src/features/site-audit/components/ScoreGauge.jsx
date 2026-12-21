@@ -37,7 +37,7 @@ export default function ScoreGauge({ score, size = 76, thickness = 4.5, label, v
         />
         <Typography
           variant={variant}
-          fontWeight={700}
+          fontWeight={500}
           color={color}
           sx={{ fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}
         >

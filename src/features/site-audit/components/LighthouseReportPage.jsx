@@ -1,3 +1,4 @@
+import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -6,7 +7,6 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Dialog,
   Divider,
   IconButton,
@@ -157,7 +157,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
         </Button>
         <Box sx={{ minWidth: 0 }}>
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography variant="body1" fontWeight={600} noWrap>
+            <Typography variant="body1" fontWeight={500} noWrap>
               Page Performance Report
             </Typography>
             {run?.strategy && (
@@ -169,10 +169,10 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
 
     bgcolor: (theme) => `${theme.palette.primary.main}18`,
@@ -202,7 +202,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress />
+          <NdeCommonLoader height="auto" />
         </Box>
       )}
 
@@ -215,7 +215,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
           <Card>
             <CardContent sx={{ p: 2.5 }}>
               <Stack spacing={2.5}>
-                <Typography variant="body1" fontWeight={600}>
+                <Typography variant="body1" fontWeight={500}>
                   Overall Scores
                 </Typography>
                 <Grid container spacing={3} sx={{ py: 1 }}>
@@ -239,7 +239,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
           <Card>
             <CardContent sx={{ p: 2.5 }}>
               <Stack spacing={2}>
-                <Typography variant="body1" fontWeight={600}>
+                <Typography variant="body1" fontWeight={500}>
                   Key Speed &amp; Experience Metrics
                 </Typography>
                 <Grid container spacing={2}>
@@ -248,7 +248,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                       <Box
                         sx={{
                           p: 2,
-                          borderRadius: 2,
+                          borderRadius: 1,
                           border: '1px solid',
                           borderColor: 'divider',
                           height: '100%',
@@ -257,12 +257,12 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                           justifyContent: 'center',
                         }}
                       >
-                        <Typography variant="body1" fontWeight={600}>
+                        <Typography variant="body1" fontWeight={500}>
                           {m.label}
                         </Typography>
                         <Typography
-                          variant="h5"
-                          fontWeight={700}
+                          variant="body1"
+                          fontWeight={500}
                           sx={{ color: m.color, my: 0.5, fontVariantNumeric: 'tabular-nums' }}
                         >
                           {m.value}
@@ -286,7 +286,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
           <CardContent sx={{ p: 2.5 }}>
             <Stack spacing={2.5}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-                <Typography variant="body1" fontWeight={600}>
+                <Typography variant="body1" fontWeight={500}>
                   Screenshots &amp; Load Timeline
                 </Typography>
                 {timestamp && (
@@ -304,7 +304,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
 
               {screenshots?.filmstrip?.length > 0 && (
                 <Box>
-                  <Typography variant="body2" color="text.secondary" fontWeight={600} gutterBottom>
+                  <Typography variant="body2" color="text.secondary" fontWeight={500} gutterBottom>
                     Loading Filmstrip (by capture time)
                   </Typography>
                   <Stack
@@ -332,7 +332,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                           sx={{ width: '100%', height: 115, objectFit: 'cover', display: 'block' }}
                         />
                         <Box sx={{ p: 0.75, textAlign: 'center', bgcolor: 'action.hover' }}>
-                          <Typography variant="body2" fontWeight={600}>
+                          <Typography variant="body2" fontWeight={500}>
                             {frame.timingMs != null ? formatMs(frame.timingMs) : `Frame ${idx + 1}`}
                           </Typography>
                         </Box>
@@ -346,7 +346,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                 <Grid container spacing={2.5}>
                   {screenshots.finalScreenshot && (
                     <Grid size={{ xs: 12, md: 6 }}>
-                      <Typography variant="body2" color="text.secondary" fontWeight={600} gutterBottom>
+                      <Typography variant="body2" color="text.secondary" fontWeight={500} gutterBottom>
                         Final Viewport Screenshot
                       </Typography>
                       <Box
@@ -358,7 +358,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                           width: '100%',
                           maxHeight: 420,
                           objectFit: 'contain',
-                          borderRadius: 2,
+                          borderRadius: 1,
                           border: '1px solid',
                           borderColor: 'divider',
                           cursor: 'zoom-in',
@@ -370,7 +370,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
 
                   {screenshots.fullPageScreenshot?.data && (
                     <Grid size={{ xs: 12, md: 6 }}>
-                      <Typography variant="body2" color="text.secondary" fontWeight={600} gutterBottom>
+                      <Typography variant="body2" color="text.secondary" fontWeight={500} gutterBottom>
                         Full-Page Screenshot
                       </Typography>
                       <Box
@@ -382,7 +382,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                           width: '100%',
                           maxHeight: 420,
                           objectFit: 'contain',
-                          borderRadius: 2,
+                          borderRadius: 1,
                           border: '1px solid',
                           borderColor: 'divider',
                           cursor: 'zoom-in',
@@ -403,7 +403,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
         <Card>
           <CardContent sx={{ p: 2.5 }}>
             <Stack spacing={2}>
-              <Typography variant="body1" fontWeight={600}>
+              <Typography variant="body1" fontWeight={500}>
                 What to Improve ({findings.length})
               </Typography>
 
@@ -439,10 +439,10 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
   sx={{
     height: 28,
     minWidth: 76,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
-    fontWeight: 600,
+    fontWeight: 500,
     letterSpacing: '0.1px',
     bgcolor: (theme) => {
       const palette = theme.palette[sev.color] || theme.palette.grey;
@@ -465,7 +465,7 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
   label={CATEGORY_LABELS[item.category] || item.category}
   sx={{
     height: 28,
-    borderRadius: '4px',
+    borderRadius: 1,
     px: 0.5,
     fontSize: '12px',
     fontWeight: 500,
@@ -476,13 +476,13 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
     '& .MuiChip-label': { px: 1.25 },
   }}
 />
-                            <Typography variant="body1" fontWeight={600}>
+                            <Typography variant="body1" fontWeight={500}>
                               {item.title}
                             </Typography>
                           </Stack>
 
                           {(item.displayValue || savingsParts.length > 0) && (
-                            <Typography variant="body2" color="primary.main" fontWeight={600}>
+                            <Typography variant="body2" color="primary.main" fontWeight={500}>
                               {savingsParts.length > 0 ? savingsParts.join(' · ') : item.displayValue}
                             </Typography>
                           )}
