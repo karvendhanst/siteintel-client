@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { createAnalyticsClient } from '../../services/analyticsHttp';
 import { Link } from 'react-router-dom';
 import { WidgetState } from '../../components';
 import { useWebsites } from '../../contexts/WebsiteContext';
@@ -75,7 +77,7 @@ const EmptyTraffic = ({ refresh, refreshing }) => {
         </Typography>
         <Typography variant="body2" maxWidth={480}>
           {filtered ? 'Clear the filters to see all visits in this date range.' :
-            'Try a different date range. If you just added this domain, check that the tracking script is installed and open your site to record a visit.'}
+            'Check the date range or test tracking. Accept analytics on your site, switch tabs to send the pageview, then refresh here.'}
         </Typography>
         {data?.activeVisitors > 0 && <Typography variant="body2">Users right now: {data.activeVisitors}</Typography>}
         <Stack direction="row" alignItems="center" spacing={1} useFlexGap flexWrap="wrap" justifyContent="center">
@@ -90,7 +92,7 @@ const EmptyTraffic = ({ refresh, refreshing }) => {
   );
 };
 
-const DashboardBody = () => {
+const DashboardBody = ({ csvExport }) => {
   const summary = useWebSummary();
   if (summary.isLoading) return <PageLoader />;
   if (summary.isError && !summary.data) {
@@ -101,12 +103,12 @@ const DashboardBody = () => {
   return (
     <>
       <FilterChips />
-      {hasTraffic ? <TrafficPanels /> : <EmptyTraffic refresh={summary.refetch} refreshing={summary.isFetching} />}
+      {hasTraffic ? <TrafficPanels csvExport={csvExport} /> : <EmptyTraffic refresh={summary.refetch} refreshing={summary.isFetching} />}
     </>
   );
 };
 
-const TrafficPanels = () => {
+const TrafficPanels = ({ csvExport }) => {
   const [details, setDetails] = useState(null);
   const ready = useDashboardReady({
     location: LOCATION_TABS[0].dimension,
@@ -134,7 +136,7 @@ const TrafficPanels = () => {
         <AiReferralsCard onExpand={setDetails} />
       </TwoColumns>
       <ActivityCard />
-      <DetailsDialog
+      <DetailsDialog csvExport={csvExport}
         dimension={details}
         onClose={() => setDetails(null)}
         onDimensionChange={setDetails}
@@ -143,7 +145,7 @@ const TrafficPanels = () => {
   );
 };
 
-const WebsiteAnalytics = ({ dashboard }) => {
+const Dashboard = ({ dashboard, csvExport = true }) => {
   const { selectedWebsite } = useWebsites();
   const domainId = useWebAnalyticsStore(state => state.domainId);
   const setDomainId = useWebAnalyticsStore(state => state.setDomainId);
@@ -157,9 +159,49 @@ const WebsiteAnalytics = ({ dashboard }) => {
   return (
     <Box key={domainId} sx={{ pb: filters.length ? 12 : 2 }}>
       <WebHeader title={dashboard?.title || dashboard?.label || 'Analytics'} host={selectedWebsite.host} />
-      <DashboardBody />
+      <DashboardBody csvExport={csvExport} />
     </Box>
   );
 };
+
+const billing = createAnalyticsClient();
+
+function WebsiteAnalytics(props) {
+  const { selectedDomainId } = useWebsites();
+  const query = useQuery({
+    queryKey: ['billing', 'analytics-policy', selectedDomainId],
+    queryFn: ({ signal }) => billing.get('/analytics/domains/' + selectedDomainId + '/access', {}, signal, { showErrorToast: false }),
+    enabled: !!selectedDomainId, retry: false,
+  });
+  const [now, setNow] = useState(Date.now);
+  const grants = query.data?.data.filter(item => item.active && item.features.analytics &&
+    (!item.expiresAt || Date.parse(item.expiresAt) > now)) ?? [];
+  const nextExpiry = Math.min(...grants.filter(g => g.expiresAt).map(g => Date.parse(g.expiresAt)));
+  useEffect(() => {
+    if (!Number.isFinite(nextExpiry)) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(2147483647, Math.max(0, nextExpiry - Date.now())));
+    return () => clearTimeout(timer);
+  }, [nextExpiry, now]);
+  if (query.isLoading) return <PageLoader />;
+  if (query.isError) return <Button onClick={() => query.refetch()}>Retry loading analytics access</Button>;
+  if (!query.data?.enforceAnalytics) return <Dashboard {...props} />;
+  if (!grants.length) return <Paper variant="outlined" sx={{ p: 2.5 }}>
+    <Typography fontWeight={500}>Analytics access is inactive</Typography>
+    <Typography variant="body2" color="text.secondary" my={1}>Review available access for this website to resume tracking.</Typography>
+    <Button component={Link} to="/billing" variant="outlined">Usage &amp; Billing</Button>
+  </Paper>;
+  const days = Math.max(...grants.map(item => item.limits.retentionDays));
+  const views = grants.reduce((n, item) => n + item.remaining.analyticsPageviews, 0);
+  const events = grants.reduce((n, item) => n + item.remaining.analyticsEvents, 0);
+  return <>
+    <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
+      <Typography variant="body2" color="text.secondary">
+        {days} days of history · {views ? views.toLocaleString() + ' pageviews left' : 'Pageview collection paused'} · {events ? events.toLocaleString() + ' events left' : 'Event collection paused'}
+      </Typography>
+      <Button size="small" component={Link} to="/billing">Usage &amp; Billing</Button>
+    </Stack>
+    <Dashboard key={selectedDomainId + ':' + days} {...props} csvExport={grants.some(g => g.features.csvExport)} />
+  </>;
+}
 
 export default memo(WebsiteAnalytics);

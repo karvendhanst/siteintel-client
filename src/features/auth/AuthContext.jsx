@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../../services/authApi';
 import { disconnectAnalyticsSocket } from '../../services/analyticsSocket';
@@ -9,11 +9,12 @@ export const AuthProvider = ({ children }) => {
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const initialSession = useRef(null);
 
   useEffect(() => {
     let active = true;
-    authApi
-      .me()
+    initialSession.current ??= authApi.me();
+    initialSession.current
       .then((res) => {
         if (active) setUser(res?.data?.user || null);
       })

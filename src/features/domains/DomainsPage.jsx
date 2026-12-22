@@ -257,7 +257,24 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
                 </Alert>
               )}
               {scriptData?.trackingScript ? (
-                <CodeBlock value={scriptData.trackingScript} label="Tracking script" />
+                <Stack spacing={1.5}>
+                  {/data-tracker-server="https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/"]/i.test(scriptData.trackingScript) && (
+                    <Alert severity="warning">
+                      This script uses a local server. For public traffic, set ANALYTICS_SERVER_URL
+                      to your public HTTPS API address, restart the API and reinstall the updated script.
+                    </Alert>
+                  )}
+                  <CodeBlock value={scriptData.trackingScript} label="Tracking script" />
+                  <Typography variant="body2">
+                    After the tracker loads, call the following only when the visitor accepts
+                    analytics in your consent banner. The first approval reloads the page.
+                  </Typography>
+                  <CodeBlock value="window.NDEAnalytics?.grantConsent?.();" label="Consent callback" />
+                  <Typography variant="body2" color="text.secondary">
+                    To test, accept analytics on your site, switch tabs to send the pageview,
+                    then refresh Analytics.
+                  </Typography>
+                </Stack>
               ) : (
                 <WidgetLoading height={80} />
               )}

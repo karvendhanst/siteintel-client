@@ -92,7 +92,7 @@ const downloadBlob = (blob, filename) => {
   URL.revokeObjectURL(url);
 };
 
-const DetailsTable = ({ dimension, onPick }) => {
+const DetailsTable = ({ csvExport, dimension, onPick }) => {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ key: 'visitors', order: 'desc' });
   const deferredSearch = useDeferredValue(search.trim());
@@ -155,11 +155,11 @@ const DetailsTable = ({ dimension, onPick }) => {
           inputProps={{ 'aria-label': 'Search rows' }}
         />
         <Box sx={{ flex: 1 }} />
-        <Tooltip title="Download CSV">
+        {csvExport && <Tooltip title="Download CSV">
           <IconButton onClick={exportCsv} aria-label="Download CSV">
             <FileDownloadOutlinedIcon fontSize="small" />
           </IconButton>
-        </Tooltip>
+        </Tooltip>}
       </Stack>
 
       <Box sx={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
@@ -238,7 +238,7 @@ const DetailsTable = ({ dimension, onPick }) => {
   );
 };
 
-const DetailsDialog = ({ dimension, onClose, onDimensionChange }) => {
+const DetailsDialog = ({ csvExport = true, dimension, onClose, onDimensionChange }) => {
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
   const { addFilter } = useWebFilters();
@@ -274,7 +274,7 @@ const DetailsDialog = ({ dimension, onClose, onDimensionChange }) => {
                 <CloseIcon fontSize="small" />
               </IconButton>
             </Stack>
-            <DetailsTable key={dimension} dimension={dimension} onPick={pick} />
+            <DetailsTable csvExport={csvExport} key={dimension} dimension={dimension} onPick={pick} />
           </Stack>
         </Stack>
       )}

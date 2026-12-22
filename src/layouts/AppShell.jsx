@@ -1,3 +1,4 @@
+import Receipt from '@mui/icons-material/ReceiptLongOutlined';
 import { useEffect, useState } from 'react';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
@@ -19,6 +20,7 @@ const links = [
   ['/websites', 'Domain Registration', Language],
   ['/analytics', 'Analytics', Chart],
   ['/audit', 'Site Audit', Audit],
+  ['/billing', 'Usage & Billing', Receipt],
 ];
 
 export function AppShell({ children }) {

@@ -287,6 +287,10 @@ export default function AuditDetails({ auditId, initialTab = 'issues', onBack, o
         </Grid>
       </Grid>
 
+      {audit.lighthouse?.skipped > 0 && <Alert severity="info">
+        Lighthouse skipped {audit.lighthouse.skipped} report(s) because access or processing was unavailable.
+        Skipped reports use no allowance.
+      </Alert>}
       {/* Tabs */}
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={tab} onChange={(_e, val) => setTab(val)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile>

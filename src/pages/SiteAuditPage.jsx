@@ -34,6 +34,7 @@ export default function SiteAuditPage() {
         evt.type === 'audit.failed' ||
         evt.type === 'audit.cancelled'
       ) {
+        client.invalidateQueries({ queryKey: ['billing'] });
         fetchAudits();
         return;
       }
@@ -60,6 +61,7 @@ export default function SiteAuditPage() {
       ...payload,
       projectId: selectedDomainId,
     });
+    client.invalidateQueries({ queryKey: ['billing'] });
     client.invalidateQueries({ queryKey: ['overview-audits'] });
     if (res?.auditId) {
       navigate(`/audit/${encodeURIComponent(res.auditId)}`);
