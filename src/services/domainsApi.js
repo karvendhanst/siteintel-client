@@ -3,9 +3,9 @@ import { createAnalyticsClient } from './analyticsHttp';
 const client = createAnalyticsClient('/analytics/domains');
 
 export const domainsApi = {
-  list: () => client.get('/'),
+  list: () => client.get(''),
   get: (domainId) => client.get(`/${encodeURIComponent(domainId)}`),
-  register: (body) => client.post('/', body),
+  register: (body) => client.post('', body),
   update: (domainId, body) => client.patch(`/${encodeURIComponent(domainId)}`, body),
   remove: (domainId) => client.delete(`/${encodeURIComponent(domainId)}`),
   verify: (domainId, method) =>
