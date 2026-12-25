@@ -1,0 +1,49 @@
+{
+  "rewrites": [
+    {
+      "source": "/v1/:path*",
+      "destination": "https://siteintelapi.duckdns.org/v1/:path*"
+    },
+    {
+      "source": "/api/site-audit/:path*",
+      "destination": "https://siteintelapi.duckdns.org/api/site-audit/:path*"
+    },
+    {
+      "source": "/socket.io/:path*",
+      "destination": "https://siteintelapi.duckdns.org/socket.io/:path*"
+    },
+    {
+      "source": "/((?!v1/|api/|socket.io/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/v1/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/api/site-audit/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/socket.io/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { toast } from 'sonner';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/v1').replace(/\/$/, '');
+import { apiBase as API_BASE_URL } from './apiOrigin';
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,

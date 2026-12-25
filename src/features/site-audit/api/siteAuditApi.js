@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/site-audit`;
+import { auditBase as BASE_URL } from '../../../services/apiOrigin';
 
 let inFlightCount = 0;
 const loadingListeners = new Set();

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import NdeCommonLoader from '../../loader/NdeCommonLoader';
 
-const root = (import.meta.env.VITE_API_BASE_URL || '/v1').replace(/\/$/, '');
+import { apiBase as root } from '../../services/apiOrigin';
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', trailingZeroDisplay: 'stripIfInteger',
 });
