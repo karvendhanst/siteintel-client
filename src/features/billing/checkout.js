@@ -21,13 +21,18 @@ export function loadCheckout() {
   return loading;
 }
 
-export function openCheckout(order, product) {
+export function openCheckout(order, product, expectedMode) {
+  if (!['test', 'live'].includes(expectedMode) || order.mode !== expectedMode ||
+      !order.key?.startsWith('rzp_' + expectedMode + '_') || !/^order_[a-zA-Z0-9]+$/.test(order.order_id)) {
+    throw new Error('Checkout configuration changed. Refresh before paying.');
+  }
   if (order.amount !== product.amountPaise || order.currency !== product.currency) {
     throw new Error('Price changed. Refresh the offers before paying.');
   }
   return new Promise(resolve => {
     new window.Razorpay({
-      ...order,
+      key: order.key, order_id: order.order_id, amount: order.amount,
+      currency: order.currency, name: order.name, description: order.description,
       handler: ({ razorpay_order_id, razorpay_payment_id, razorpay_signature }) =>
         resolve({ razorpay_order_id, razorpay_payment_id, razorpay_signature }),
       modal: { ondismiss: () => resolve(null) },

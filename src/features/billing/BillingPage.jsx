@@ -122,7 +122,7 @@ function WebsiteBilling({site,count}) {
     request.current ||= crypto.randomUUID();
     const {data} = await api.post('/billing/orders',{code:offer.code,version:offer.version,
       domainIds:[domainId],requestId:request.current,immediate},quiet);
-    const proof = await openCheckout(data,offer);
+    const proof = await openCheckout(data,offer,preview.data?.mode);
     if (!proof) return;
     setOffer(null);
     try {
@@ -203,11 +203,11 @@ function WebsiteBilling({site,count}) {
               <Typography>Your credit stays available until consumed or refunded.</Typography>)}
           {exhausted && offer.features.analytics && <Button disabled={busy} onClick={()=>{request.current=null;setImmediate(!immediate);}}>
             {immediate?'Schedule after current period':'Start immediately instead of waiting for expiry'}</Button>}
-          <Typography>Total {money(offer.amountPaise)} · Test checkout only. No tax charged.</Typography>
+          <Typography>Total {money(offer.amountPaise)} · {preview.data?.mode === 'test' && 'Test checkout only. '} No tax charged.</Typography>
           {notice?.[0]==='error' && <Alert severity="error">{notice[1]}</Alert>}
         </Stack></DialogContent>
         <DialogActions><Button disabled={busy} onClick={()=>setOffer(null)}>Cancel</Button>
-          <Button variant="contained" disabled={busy || preview.isFetching || preview.isError || preview.data?.amountPaise!==offer.amountPaise} onClick={()=>perform(pay)}>Pay {money(offer.amountPaise)}</Button></DialogActions>
+          <Button variant="contained" disabled={busy || !['test','live'].includes(preview.data?.mode) || preview.isFetching || preview.isError || preview.data?.amountPaise!==offer.amountPaise} onClick={()=>perform(pay)}>Pay {money(offer.amountPaise)}</Button></DialogActions>
       </>}
     </Dialog>
   </>;
