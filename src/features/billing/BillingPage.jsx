@@ -1,4 +1,6 @@
-﻿import { useState, useRef } from 'react';
+﻿import SetupState from '../../components/SetupState';
+import OtpInput from '../../components/OtpInput';
+import { useState, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
   Divider, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
@@ -62,9 +64,8 @@ export default function BillingPage() {
   if (loadingWebsites) return <NdeCommonLoader height={120}/>;
   if (websiteError) return <Alert severity="error">Could not load websites.</Alert>;
   return <Stack spacing={2}>
-    <Typography component="h1" variant="h5">Billing &amp; Usage</Typography>
     {!selectedDomainId ? <>
-      <Button component={Link} to="/websites">Register or verify a website for free</Button>
+      <SetupState kind="billing" pending={websites[0]?.host}/>
       <AccountHistory/>
     </> : <>
       <TextField select label="Verified website" size="small" value={selectedDomainId}
@@ -78,7 +79,7 @@ export default function BillingPage() {
 
 function AccountHistory({domainId}) {
   const [page,setPage] = useState(1);
-  return <History domainId={domainId} page={page} setPage={setPage}/>;
+  return <History hideEmpty={!domainId} domainId={domainId} page={page} setPage={setPage}/>;
 }
 
 function WebsiteBilling({site,count}) {
@@ -150,7 +151,7 @@ function WebsiteBilling({site,count}) {
     {!emailVerified && <Section title="Verify your email to start free trials">
       <Stack direction="row" flexWrap="wrap" gap={1}>
         <Button disabled={busy} onClick={()=>perform(()=>email())}>{sent?'Resend code':'Send verification code'}</Button>
-        {sent && <><TextField size="small" label="Six-digit code" value={pin} onChange={e=>setPin(e.target.value)}/>
+        {sent && <><OtpInput value={pin} onChange={setPin} disabled={busy}/>
           <Button disabled={busy || !/^\d{6}$/.test(pin)} onClick={()=>perform(()=>email(pin))}>Verify</Button></>}
       </Stack>
     </Section>}
@@ -164,7 +165,10 @@ function WebsiteBilling({site,count}) {
         return <Section key={p.code} title={p.name}>
           <Stack spacing={1.5}>
             <ProductDetails product={p}/>
-            {!p.available ? <Typography>Coming Soon</Typography> : <>
+            {p.code==='seo_reports' ? <>
+              <Typography>{active.length ? 'Active until '+date(active[0].expiresAt) : eligible ? 'Trial available after Google authorization' : 'Trial already used'}</Typography>
+              <Button component={Link} to="/seo-reports" variant="outlined">Open SEO Reports</Button>
+            </> : !p.available ? <Typography>Coming Soon</Typography> : <>
               {analytics ? <>
                 {grants.filter(g=>g.active || Date.parse(g.startsAt)>Date.now()).map((g,i)=>{
                   const left=g.remaining.analyticsEvents,total=g.limits.analyticsEvents;

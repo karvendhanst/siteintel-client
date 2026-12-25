@@ -1,3 +1,4 @@
+import SetupState from '../components/SetupState';
 import Receipt from '@mui/icons-material/ReceiptLongOutlined';
 import { useEffect, useState } from 'react';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -17,19 +18,36 @@ import { useAuth } from '../features/auth/AuthContext';
 import { useWebsites } from '../contexts/WebsiteContext';
 
 const links = [
-  ['/overview', 'Overview', Dashboard],
-  ['/websites', 'Domain Registration', Language],
-  ['/analytics', 'Analytics', Chart],
-  ['/audit', 'Site Audit', Audit],
-  ['/seo-reports', 'SEO Reports · Coming Soon', Insights],
-  ['/billing', 'Billing & Usage', Receipt],
+  ['/overview', 'Overview', Dashboard, 'Review website setup, recent audits and the next steps for your sites.'],
+  ['/websites', 'Domain Registration', Language, 'Add websites, verify ownership and manage tracking scripts.'],
+  ['/analytics', 'Analytics', Chart, 'Track visitors, traffic sources and conversions for your website.'],
+  ['/audit', 'Site Audit', Audit, 'Find broken links, technical SEO issues and opportunities to improve page speed.'],
+  ['/seo-reports', 'SEO Reports', Insights, 'Explore clicks, impressions, search queries and rankings from Google Search Console.'],
+  ['/billing', 'Billing & Usage', Receipt, 'Manage trials, renew access and review usage, audit credits and receipts.'],
 ];
+
+function SectionHeader({ path }) {
+  const section = links.find(([route]) => route === path);
+  if (!section) return null;
+  const [, title, , description] = section;
+  return (
+    <Box component="header" sx={{ mb: 2.5 }}>
+      <Typography component="h1" sx={{ fontSize: '0.875rem', lineHeight: 1.45, fontWeight: 600 }}>
+        {title}
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+        {description}
+      </Typography>
+    </Box>
+  );
+}
 
 export function AppShell({ children }) {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const { websites, verified, selectedWebsite, selectWebsite, loadingWebsites, websiteError, refreshWebsites } = useWebsites();
-  const needsDomain = ['/analytics', '/audit'].includes(pathname.toLowerCase().replace(/\/+$/, ''));
+  const path = pathname.toLowerCase().replace(/\/+$/, '');
+  const needsDomain = ['/analytics', '/audit', '/seo-reports'].includes(path);
   const desktop = useMediaQuery(theme => theme.breakpoints.up('lg'));
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
@@ -92,14 +110,11 @@ export function AppShell({ children }) {
         </>
       )}
       <Box component="main" sx={{ minWidth: 0, width: '100%', maxWidth: 1480, mx: 'auto', p: { xs: 1.5, sm: 2.5, md: 3, lg: 4 } }}>
+        <SectionHeader path={path} />
         {!needsDomain ? children : loadingWebsites ? <NdeCommonLoader height="calc(100dvh - 112px)" /> : websiteError ? (
           <Button onClick={() => refreshWebsites()}>Retry loading domains</Button>
         ) : !selectedWebsite ? (
-          <Stack spacing={1.5} alignItems="flex-start">
-            <Typography variant="body1" fontWeight={500}>{websites.length ? 'Verify a domain to continue' : 'Register your first domain'}</Typography>
-            <Typography variant="body1">Verify ownership once to use the same domain for analytics and site audits.</Typography>
-            <Button component={NavLink} to="/websites" variant="contained">Domain Registration</Button>
-          </Stack>
+          <SetupState kind={pathname.startsWith('/seo')?'seo':pathname.startsWith('/audit')?'audit':'analytics'} pending={websites[0]?.host}/>
         ) : (
           <>
             {verified.length === 1 ? (

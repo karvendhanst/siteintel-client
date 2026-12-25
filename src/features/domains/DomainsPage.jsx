@@ -1,3 +1,4 @@
+import SetupState from '../../components/SetupState';
 import { responsiveTable } from '../../components/responsiveTable';
 import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
@@ -370,48 +371,16 @@ const DomainsPage = () => {
   const domains = domainsQuery.data?.data || [];
 
   return (
-    <Box sx={{ p: { xs: 0, lg: 3 }, maxWidth: 1200, mx: 'auto', width: '100%' }}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          mb: 3,
-          gap: 2,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Box>
-          <Typography component="h1" variant="body1" fontWeight={500}>
-            Domain Registration
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Register and verify websites for free. Choose a trial or purchase in Billing & Usage.
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setRegisterOpen(true)}
-        >
+    <Box>
+      {domains.length > 0 && (
+        <Button variant="contained" startIcon={<AddIcon />} sx={{ mb: 2 }} onClick={() => setRegisterOpen(true)}>
           Add Domain
         </Button>
-      </Box>
-
+      )}
       {domainsQuery.isLoading ? (
         <WidgetLoading />
       ) : !domains.length ? (
-        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 4 }, textAlign: 'center', borderRadius: 1 }}>
-          <Typography variant="body2" fontWeight={500} gutterBottom>
-            No domains registered yet
-          </Typography>
-          <Typography variant="body2" color="text.secondary" mb={2}>
-            Register your first website domain to start verifying ownership and collecting analytics.
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setRegisterOpen(true)}>
-            Register Domain
-          </Button>
-        </Paper>
+        <SetupState kind="domains" action="Add Domain" onAction={()=>setRegisterOpen(true)}/>
       ) : (
         <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1 }}>
           <Table sx={responsiveTable(["","Host","Status","Method",""], 'md')}>

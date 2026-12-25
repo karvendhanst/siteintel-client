@@ -1,3 +1,4 @@
+import SetupState from '../../components/SetupState';
 import { useQuery } from '@tanstack/react-query';
 import { createAnalyticsClient } from '../../services/analyticsHttp';
 import { Link } from 'react-router-dom';
@@ -185,11 +186,10 @@ function WebsiteAnalytics(props) {
   if (query.isLoading) return <PageLoader />;
   if (query.isError) return <Button onClick={() => query.refetch()}>Retry loading analytics access</Button>;
   if (!query.data?.enforceAnalytics) return null;
-  if (!grants.length) return <Paper variant="outlined" sx={{ p: 2.5 }}>
-    <Typography fontWeight={500}>Analytics access is inactive</Typography>
-    <Typography variant="body2" color="text.secondary" my={1}>Review available access for this website to resume tracking.</Typography>
-    <Button component={Link} to="/billing" variant="outlined">Billing &amp; Usage</Button>
-  </Paper>;
+  if (!grants.length) {
+    const expired = query.data.data.some(g=>g.features.analytics && Date.parse(g.expiresAt)<=Date.now());
+    return <SetupState kind={expired?'expired':'locked'} action={expired?'Review renewal':'View Analytics options'} to="/billing?offer=website_analytics"/>;
+  }
   const days = Math.max(...grants.map(item => item.limits.retentionDays));
   const events = grants.reduce((n, item) => n + item.remaining.analyticsEvents, 0);
   return <>

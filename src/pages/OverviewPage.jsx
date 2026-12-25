@@ -1,3 +1,4 @@
+import SetupState from '../components/SetupState';
 import { responsiveTable } from '../components/responsiveTable';
 import NdeCommonLoader from '../loader/NdeCommonLoader';
 import { Box, Button, Card, CardContent, Chip, Stack, Table, TableBody, TableCell,
@@ -24,20 +25,20 @@ export default function OverviewPage() {
   const { data: recentAudits = [], isLoading: loadingAudits, isError, refetch } = useQuery({
     queryKey: ['overview-audits'],
     queryFn: () => siteAuditApi.listAudits({ limit: 6 }),
-    staleTime: 15000,
+    enabled: verified.length > 0, staleTime: 15000,
   });
   const pending = websites.filter(w => w.verificationStatus !== 'verified');
+  if (!loadingWebsites && !websiteError && !verified.length) {
+    return <SetupState kind="overview" pending={pending[0]?.host}/>;
+  }
   return (
     <Stack spacing={3}>
-      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between" gap={1}>
-        <Typography variant="body1" fontWeight={500} component="h1">Overview</Typography>
         {verified.length > 0 && (
           <Stack direction="row" spacing={1} sx={{ '& button': { whiteSpace: 'nowrap', px: { xs: 1.25, sm: 1.75 } } }}>
             <Button variant="contained" onClick={() => navigate('/audit')}>Run site audit</Button>
             <Button variant="outlined" onClick={() => navigate('/analytics')}>View analytics</Button>
           </Stack>
         )}
-      </Stack>
       {websiteError ? <Button onClick={() => refreshWebsites()}>Retry loading websites</Button> :
         !loadingWebsites && (
           <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} gap={1} justifyContent="space-between">

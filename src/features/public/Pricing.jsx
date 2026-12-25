@@ -41,7 +41,7 @@ function Offers({products}) {
         <ProductDetails product={p}/>
         {p.type==='bundle' && <Typography variant="body2">Save {money.format((total-p.amountPaise)/100)} compared with individual purchases</Typography>}
         <Box flex={1}/>
-        {p.available ? <Button component={Link} to={'/billing?offer='+p.code} variant="outlined">Try or activate</Button> :
+        {p.code==='seo_reports' ? <Button component={Link} to="/seo-reports" variant="outlined">Try SEO Reports</Button> : p.available ? <Button component={Link} to={'/billing?offer='+p.code} variant="outlined">Try or activate</Button> :
           <Typography color="text.secondary">Coming Soon</Typography>}
       </Stack>)}
     </Box>

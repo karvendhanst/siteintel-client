@@ -45,7 +45,7 @@ export default function HeroLauncher({onStarted}) {
   }
   return <Paper variant="outlined" sx={{p:2.5}}>
     <Stack spacing={2} alignItems="flex-start">
-      <Typography variant="h6">Site Audit</Typography>
+      <Typography component="h2" variant="body1" fontWeight={600}>Start an audit</Typography>
       <Typography>One full audit covers up to {product.limits.pagesPerAudit} pages and {product.limits.lighthouseRuns} Lighthouse reports. You have {credits} credits.</Typography>
       {error && <Alert severity="error">{error}</Alert>}
       {trial && <Alert severity="info">The free audit examines up to {product.trial.pagesPerAudit} pages and includes {product.trial.lighthouseRuns} Lighthouse report. Results stay available for {product.trial.reportDays} days.</Alert>}

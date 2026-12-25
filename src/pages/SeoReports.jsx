@@ -1,8 +1,11 @@
-﻿import { useState } from 'react';
+﻿import { createContext, useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Box, Button, LinearProgress, MenuItem, Paper, Stack, Tab, Tabs, Table,
   TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
-import Insights from '@mui/icons-material/InsightsOutlined';
+import SetupState from '../components/SetupState';
+import { useWebsites } from '../contexts/WebsiteContext';
+import { Link } from 'react-router-dom';
+const Snapshot = createContext(null);
 import { createAnalyticsClient } from '../services/analyticsHttp';
 
 const api = createAnalyticsClient('/seo');
@@ -18,8 +21,13 @@ const format = (value, key) => value == null || (key === 'position' && !value) ?
   : key === 'ctr' ? (100 * value).toFixed(2) + '%' : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 function useReport(body, enabled = true) {
-  return useQuery({ queryKey: ['seo', body], enabled, retry: false, staleTime: 60000, gcTime: 300000,
-    queryFn: () => api.post('/reports', body, quiet) });
+  const {selectedDomainId:domainId} = useWebsites();
+  const snapshot = useContext(Snapshot);
+  const query = useQuery({ queryKey: ['seo', domainId, body], enabled:enabled && !snapshot,
+    retry: false, staleTime: 60000, gcTime: 300000,
+    queryFn: () => api.post('/reports', {...body,domainId}, quiet) });
+  if (!snapshot) return query;
+  return {data:body.offset ? [] : snapshot.rows[body.dimension] || []};
 }
 
 function Status({ query }) {
@@ -66,9 +74,10 @@ function Breakdown({ filters, dimensions, keys }) {
 }
 
 function Performance({ site }) {
+  const snapshot = useContext(Snapshot);
   const [type, setType] = useState('web');
-  const [startDate, start] = useState(() => dateAgo(30));
-  const [endDate, end] = useState(() => dateAgo(3));
+  const [startDate, start] = useState(() => snapshot?.startDate || dateAgo(30));
+  const [endDate, end] = useState(() => snapshot?.endDate || dateAgo(3));
   const [metric, choose] = useState('clicks');
   const valid = Boolean(startDate && endDate && startDate <= endDate && endDate <= dateAgo(0));
   const filters = { site, kind: 'performance', type, startDate, endDate };
@@ -80,6 +89,7 @@ function Performance({ site }) {
   const series = days.data || [];
   const max = Math.max(0.00001, ...series.map(d => d[metric] || 0));
   return <>
+    {snapshot ? <Typography variant="body2" color="text.secondary">Web search from {startDate} to {endDate} (Pacific time). This trial uses one saved report.</Typography> :
     <Stack {...row}>
       <TextField select size="small" label="Search type" value={type} sx={{ minWidth: 160 }}
         onChange={e => { setType(e.target.value); choose('clicks'); }}>
@@ -89,7 +99,7 @@ function Performance({ site }) {
         <TextField key={label} type="date" size="small" label={label} value={value} inputProps={{ max: dateAgo(0) }}
           InputLabelProps={{ shrink: true }} onChange={e => change(e.target.value)} />)}
       <Typography variant="body2" color="text.secondary">Final data · Pacific time</Typography>
-    </Stack>
+    </Stack>}
     {!valid ? <Alert severity="info">Choose a valid date range ending today or earlier.</Alert> : <>
       <Status query={summary} />
       <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
@@ -151,11 +161,30 @@ function Inspection({ site }) {
   </>;
 }
 
-function Reports() {
-  const sites = useReport({ kind: 'sites' });
+function Reports({access}) {
+  const {selectedDomainId:domainId} = useWebsites();
+  const cache = useQueryClient();
+  const [loading,setLoading] = useState(false);
+  const [error,setError] = useState('');
+  const sites = useReport({ kind: 'sites' }, !!access && !access.snapshot && (access.eligible || access.active));
   const [selected, select] = useState('');
   const [tab, change] = useState(0);
   const site = sites.data?.includes(selected) ? selected : sites.data?.[0];
+  async function activate() {
+    setLoading(true);
+    setError('');
+    try {
+      await api.post('/trial',{domainId,site},quiet);
+      await Promise.all(['seo-access','billing'].map(key=>cache.invalidateQueries({queryKey:[key]})));
+    } catch (err) { setError(err.response?.data?.message || 'Could not sync with Google. Please retry.'); }
+    finally { setLoading(false); }
+  }
+  if (!access) return null;
+  if (access.snapshot) return <Snapshot.Provider value={access.snapshot}>
+    <Alert severity="info">{access.snapshot.site} - Trial active until {new Date(access.expiresAt).toLocaleString()}</Alert>
+    <Performance site={access.snapshot.site}/>
+  </Snapshot.Provider>;
+  if (!access.active && !access.eligible) return <Alert severity="info">Your account has already used its SEO trial. <Link to="/billing?offer=seo_reports">View access</Link></Alert>;
   return <>
     <Status query={sites} />
     {sites.data?.length === 0 && <Alert severity="info">No verified properties found. Verify a property in Search Console or reconnect with another account.</Alert>}
@@ -168,20 +197,45 @@ function Reports() {
         <Button href={'https://search.google.com/search-console?resource_id=' + encodeURIComponent(site)}
           target="_blank" rel="noopener noreferrer">Open Search Console ↗</Button>
       </Stack>
+      {!access.active ? <Paper variant="outlined" sx={{p:3}}>
+        <Stack spacing={2} alignItems="flex-start">
+          <Typography variant="h6">Explore your Google search performance</Typography>
+          <Typography>Sync {access.trial.historyDays} days of web search data for this property. Your {access.trial.hours}-hour trial starts after the first successful sync.</Typography>
+          {error && <Alert severity="error">{error}</Alert>}
+          {access.emailVerified ? <Button variant="contained" disabled={loading} onClick={activate}>
+            {loading?'Syncing with Google...':'Start free SEO trial'}
+          </Button> : <Button component={Link} to="/billing">Verify email to continue</Button>}
+        </Stack>
+      </Paper> : <>
       <Tabs variant="scrollable" value={tab} onChange={(_, t) => change(t)}>
         <Tab label="Performance" /><Tab label="Sitemaps" /><Tab label="URL inspection" />
       </Tabs>
       {tab === 0 ? <Performance site={site} /> : tab === 1 ? <Sitemaps site={site} /> : <Inspection key={site} site={site} />}
+      </>}
     </>}
   </>;
 }
 
 export default function SeoReports() {
+  const {selectedDomainId} = useWebsites();
+  return <WebsiteReports key={selectedDomainId} domainId={selectedDomainId}/>;
+}
+
+function WebsiteReports({domainId}) {
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [oauth, setOauth] = useState(() => new URLSearchParams(location.search).get('google'));
   const connection = useQuery({ queryKey: ['seo-connection'], queryFn: () => api.get('/connection', {}, undefined, quiet), retry: false });
   const linked = connection.data?.connected;
+  const access = useQuery({queryKey:['seo-access',domainId], enabled:!!linked,
+    queryFn:()=>api.get('/access',{domainId},undefined,quiet),retry:false});
+  const expiry = Date.parse(access.data?.expiresAt);
+  const [now, setNow] = useState(Date.now);
+  useEffect(()=>{
+    if (!Number.isFinite(expiry)) return;
+    const timer = setTimeout(()=>setNow(Date.now()),Math.min(2147483647,Math.max(0,expiry-Date.now())));
+    return ()=>clearTimeout(timer);
+  },[expiry]);
   async function manage(disconnect) {
     if (disconnect && !window.confirm('Remove the saved Google credentials from SiteIntel?')) return;
     setBusy(true);
@@ -190,32 +244,25 @@ export default function SeoReports() {
       await api.delete('/connection');
       cache.setQueryData(['seo-connection'], { connected: false });
       cache.removeQueries({ queryKey: ['seo'] });
+      cache.removeQueries({ queryKey: ['seo-access'] });
       setOauth(null);
     } catch {
       // The shared HTTP client displays the error.
     } finally { setBusy(false); }
   }
   return <Stack spacing={2.5}>
-    <Stack {...row} justifyContent="space-between">
-      <Typography component="h1" variant="body1" fontWeight={500}>SEO Reports</Typography>
       {linked && <Stack {...row}>
-        <Button onClick={() => cache.invalidateQueries({ queryKey: ['seo'] })}>Refresh</Button>
+        <Button onClick={() => {access.refetch();cache.invalidateQueries({ queryKey: ['seo'] });}}>Refresh</Button>
         <Button disabled={busy} onClick={() => manage(false)}>Reconnect</Button>
         <Button disabled={busy} color="error" onClick={() => manage(true)}>Disconnect</Button>
       </Stack>}
-    </Stack>
     {oauth && oauth !== 'connected' && <Alert severity="warning" onClose={() => setOauth(null)}>
       {oauth === 'cancelled' ? 'Google authorization was cancelled.' : 'Google connection failed or expired. Please try again.'}</Alert>}
     <Status query={connection} />
-    {linked ? <Reports /> : linked === false && <Paper variant="outlined">
-      <Stack spacing={2} alignItems="center" textAlign="center" sx={{ px: 3, py: 7 }}>
-        <Insights color="primary" sx={{ fontSize: 40 }} />
-        <Typography variant="h6">Connect Google Search Console</Typography>
-        <Typography variant="body2" color="text.secondary" maxWidth={440}>
-          See how people find your site on Google, review sitemaps and check indexed URLs. SiteIntel requests read-only access.
-        </Typography>
-        <Button variant="contained" disabled={busy} onClick={() => manage(false)}>Connect with Google</Button>
-      </Stack>
-    </Paper>}
+    {linked ? <>
+      <Status query={access}/>
+      {expiry <= now ? <Alert severity="info">Your SEO access has expired. <Link to="/billing?offer=seo_reports">Review access</Link></Alert> :
+        !access.isError && <Reports access={access.data}/>}
+    </> : linked === false && <SetupState kind="google" action="Connect with Google" disabled={busy} onAction={()=>manage(false)}/>}
   </Stack>;
 }

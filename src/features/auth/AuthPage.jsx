@@ -1,20 +1,42 @@
+import OtpInput from '../../components/OtpInput';
 import { Link, useLocation } from 'react-router-dom';
 import { ModeToggle } from '../../theme/Appearance';
-import SiteIntelBrand from '../../components/SiteIntelBrand';
+import darkLogo from '../../assets/siteintel-logo-dark.svg';
+import './auth.css';
 import { useEffect, useState } from 'react';
 import { authApi } from '../../services/authApi';
-import {
-  Box,
-  Button,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Button, useTheme } from '@mui/material';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
 
+function BrandOrbit() {
+  return (
+    <svg className="auth-orbit" viewBox="0 0 300 300" aria-hidden="true">
+      <g fill="none" stroke="#aecaff" strokeOpacity=".16" strokeWidth="1.3">
+        <circle cx="150" cy="150" r="142" />
+        <circle cx="150" cy="150" r="104" />
+      </g>
+      <g className="auth-orbit-outer">
+        <circle cx="50" cy="49" r="4" fill="#a8bce3" />
+      </g>
+      <g className="auth-orbit-inner">
+        <path d="M150 46a104 104 0 0 1 104 104" fill="none" stroke="#80aaff" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="254" cy="150" r="7.5" fill="#80aaff" />
+        <circle cx="60" cy="202" r="5" fill="white" />
+      </g>
+      <g className="auth-orbit-mark">
+        <g transform="translate(60 60) scale(2.8125)" strokeLinejoin="round" strokeWidth="2.4">
+          <path d="M54.78 34.87 A24.8 24.8 0 1 1 29.13 9.22 L29.50 19.81 A14.2 14.2 0 1 0 44.19 34.50 Z" fill="#fff" stroke="#fff" />
+          <path d="M35.87 4.22 A24.8 24.8 0 0 1 59.74 27.27 L49.17 28.01 A14.2 14.2 0 0 0 35.50 14.81 Z" fill="#80aaff" stroke="#80aaff" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 const AuthPage = ({ signup }) => {
+  const { palette, shape } = useTheme();
+  const [visible, setVisible] = useState(false);
   const { login, register } = useAuth();
   const { pathname, search, state } = useLocation();
   const from = state?.from || pathname + search;
@@ -36,6 +58,7 @@ const AuthPage = ({ signup }) => {
   const sendCode = async () => {
     const { data } = await authApi.requestSignupCode(email.trim());
     setCode('');
+    setVisible(false);
     setVerifying(true);
     setRemaining(data.retryAfter);
     toast.success('Verification code sent');
@@ -73,47 +96,72 @@ const AuthPage = ({ signup }) => {
     }
   };
 
-
-
   return (
-    <Box component="main" sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', p: 2 }}>
-      <Paper variant="outlined" sx={{ width: '100%', maxWidth: 408, p: { xs: 3, sm: 4 } }}>
-        <Stack component="form" onSubmit={handleSubmit} spacing={2.5}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Link to="/" aria-label="SiteIntel home"><SiteIntelBrand /></Link>
-            <ModeToggle />
-          </Stack>
-          <Typography component="h1" variant="body1" fontWeight={500}>{verifying ? 'Verify your email' : signup ? 'Create your account' : 'Sign in to SiteIntel'}</Typography>
-          {verifying ? <>
-            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-              Enter the six-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.
-            </Typography>
-            <TextField required autoFocus label="Verification code" autoComplete="one-time-code"
-              value={code} onChange={e => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
-              slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 6, pattern: '[0-9]{6}' } }} />
-          </> : <>
-          {signup && <TextField required label="Full name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} />}
-          <TextField required type="email" label="Email address" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
-          <TextField required type="password" label="Password" autoComplete={signup ? 'new-password' : 'current-password'}
-            helperText={signup ? 'Use 6 to 128 characters.' : undefined}
-            slotProps={{ htmlInput: signup ? { minLength: 6, maxLength: 128 } : {} }}
-            value={password} onChange={e => setPassword(e.target.value)} />
+    <main className="auth-page" data-mode={palette.mode} style={{'--radius': shape.borderRadius + 'px'}}>
+      <div className="auth-card">
+      <aside className="auth-brand">
+        <Link to="/" aria-label="SiteIntel home"><img src={darkLogo} alt="SiteIntel" /></Link>
+        <BrandOrbit />
+        <div className="auth-message">
+          <strong>The full picture<br />of every site.</strong>
+          <p>{signup ? 'Set up your account and bring your site insights into one place.' :
+            'Sign in to review your traffic, site health and search performance.'}</p>
+        </div>
+      </aside>
+      <section className="auth-panel">
+        <div className="auth-tools">
+          <span>{signup ? 'Already registered?' : 'New to SiteIntel?'}{' '}
+            <Link to={signup ? '/sign-in' : '/register'} state={{ from }}>{signup ? 'Sign in' : 'Create an account'}</Link>
+          </span>
+          <ModeToggle />
+        </div>
+        <form className="auth-form" onSubmit={handleSubmit} aria-labelledby="auth-title">
+          <header>
+            <h1 id="auth-title">{verifying ? 'Verify your email' : signup ? 'Create your account' : 'Sign in to SiteIntel'}</h1>
+            <p>{verifying ? <>Enter the six-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.</> :
+              signup ? 'All fields are required.' : 'Enter your email address and password to continue.'}</p>
+          </header>
+          {verifying ? (
+            <OtpInput value={code} onChange={setCode} disabled={submitting} />
+          ) : <>
+            {signup && <label className="auth-field">Full name
+              <input required autoComplete="name" placeholder="Your name" maxLength={120}
+                value={name} onChange={e=>setName(e.target.value)} />
+            </label>}
+            <label className="auth-field">Email address
+              <input required type="email" autoComplete="email" placeholder="you@company.com"
+                value={email} onChange={e=>setEmail(e.target.value)} />
+            </label>
+            <div className="auth-field">
+              <label htmlFor="auth-password">Password</label>
+              <div className="auth-password">
+                <input id="auth-password" required type={visible ? 'text' : 'password'}
+                  autoComplete={signup ? 'new-password' : 'current-password'}
+                  minLength={signup ? 6 : undefined} maxLength={128}
+                  placeholder={signup ? 'Choose a password' : 'Enter your password'}
+                  aria-describedby={signup ? 'auth-hint' : undefined}
+                  value={password} onChange={e=>setPassword(e.target.value)} />
+                <button type="button" aria-controls="auth-password" aria-label={visible?'Hide password':'Show password'}
+                  onClick={()=>setVisible(v=>!v)}>{visible?'Hide':'Show'}</button>
+              </div>
+              {signup && <small id="auth-hint"><span aria-hidden="true"><i style={{width: Math.min(password.length/6,1)*100+'%'}} /></span>Use 6 to 128 characters.</small>}
+            </div>
           </>}
-          <Button variant="contained" type="submit" loading={submitting} disabled={verifying && code.length !== 6}>
-            {verifying ? 'Verify and create account' : signup ? 'Send verification code' : 'Sign in'}
+          <Button className="auth-submit" variant="contained" type="submit" loading={submitting}
+            disabled={verifying && !/^\d{6}$/.test(code)}>
+            {verifying ? 'Verify and create account' : signup ? 'Create account' : 'Sign in'}
           </Button>
-          {verifying && <Stack direction="row" justifyContent="space-between">
-            <Button type="button" disabled={submitting} onClick={() => { setVerifying(false); setCode(''); }}>Edit details</Button>
-            <Button type="button" disabled={submitting || remaining > 0} onClick={resend}>
-              {remaining > 0 ? 'Resend in ' + remaining + 's' : 'Resend code'}
+          {verifying && <div className="auth-actions">
+            <Button type="button" disabled={submitting} onClick={()=>{setVerifying(false);setCode('');}}>Edit details</Button>
+            <Button type="button" disabled={submitting || remaining>0} onClick={resend}>
+              {remaining>0 ? 'Resend in '+remaining+'s' : 'Resend code'}
             </Button>
-          </Stack>}
-          <Button component={Link} to={signup ? '/sign-in' : '/register'} state={{ from }} disabled={submitting}>
-            {signup ? 'Already registered? Sign in' : 'New to SiteIntel? Create an account'}
-          </Button>
-        </Stack>
-      </Paper>
-    </Box>
+          </div>}
+        </form>
+      </section>
+      </div>
+    </main>
   );
 };
+
 export default AuthPage;
