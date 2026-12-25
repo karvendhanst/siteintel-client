@@ -21,8 +21,8 @@ const links = [
   ['/websites', 'Domain Registration', Language],
   ['/analytics', 'Analytics', Chart],
   ['/audit', 'Site Audit', Audit],
-  ['/seo-reports', 'SEO Reports', Insights],
-  ['/billing', 'Usage & Billing', Receipt],
+  ['/seo-reports', 'SEO Reports · Coming Soon', Insights],
+  ['/billing', 'Billing & Usage', Receipt],
 ];
 
 export function AppShell({ children }) {

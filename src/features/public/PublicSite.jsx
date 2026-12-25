@@ -19,7 +19,7 @@ const steps = [
 const questions = [
   ['Can I try SiteIntel without an account?', 'Yes. Open the demo to explore sample analytics, audit findings and Lighthouse results. You only need an account to connect your own website.'],
   ['Do I need to install a script for a site audit?', 'No. After verifying ownership, you can run a site audit. The tracking script is only needed to collect visitor analytics.'],
-  ['Will a pass renew automatically?', 'No. You decide whether to buy another one.'],
+  ['Will my access renew automatically?', 'No. Renew manually whenever you need access.'],
 ];
 const titles = { home: 'Website analytics and audits', pricing: 'Pricing', demo: 'Sample reports' };
 
@@ -57,7 +57,7 @@ function AccountMenu() {
         </Box>
         <Divider />
         <MenuItem component={Link} to="/overview" onClick={close}>Dashboard</MenuItem>
-        <MenuItem component={Link} to="/billing" onClick={close}>Usage &amp; Billing</MenuItem>
+        <MenuItem component={Link} to="/billing" onClick={close}>Billing &amp; Usage</MenuItem>
         <Divider />
         <MenuItem onClick={() => { close(); logout().catch(() => {}); }}>Sign out</MenuItem>
       </Menu>

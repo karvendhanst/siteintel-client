@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ModeToggle } from '../../theme/Appearance';
 import SiteIntelBrand from '../../components/SiteIntelBrand';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { authApi } from '../../services/authApi';
 import {
   Box,
   Button,
@@ -22,6 +23,31 @@ const AuthPage = ({ signup }) => {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [verifying, setVerifying] = useState(false);
+  const [code, setCode] = useState('');
+  const [remaining, setRemaining] = useState(0);
+
+  useEffect(() => {
+    if (remaining <= 0) return;
+    const timer = setTimeout(() => setRemaining(value => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [remaining]);
+
+  const sendCode = async () => {
+    const { data } = await authApi.requestSignupCode(email.trim());
+    setCode('');
+    setVerifying(true);
+    setRemaining(data.retryAfter);
+    toast.success('Verification code sent');
+  };
+
+  const resend = async () => {
+    setSubmitting(true);
+    try { await sendCode(); }
+    catch { /* API client shows delivery errors. */ }
+    finally { setSubmitting(false); }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -29,10 +55,13 @@ const AuthPage = ({ signup }) => {
       if (!signup) {
         await login({ email, password });
         toast.success('Signed in');
+      } else if (!verifying) {
+        await sendCode();
       } else {
         await register({
+          code,
           name,
-          email,
+          email: email.trim(),
           password,
         });
         toast.success('Account created');
@@ -54,16 +83,31 @@ const AuthPage = ({ signup }) => {
             <Link to="/" aria-label="SiteIntel home"><SiteIntelBrand /></Link>
             <ModeToggle />
           </Stack>
-          <Typography component="h1" variant="body1" fontWeight={500}>{signup ? 'Create your account' : 'Sign in to SiteIntel'}</Typography>
+          <Typography component="h1" variant="body1" fontWeight={500}>{verifying ? 'Verify your email' : signup ? 'Create your account' : 'Sign in to SiteIntel'}</Typography>
+          {verifying ? <>
+            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+              Enter the six-digit code sent to <strong>{email}</strong>. It expires in 10 minutes.
+            </Typography>
+            <TextField required autoFocus label="Verification code" autoComplete="one-time-code"
+              value={code} onChange={e => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+              slotProps={{ htmlInput: { inputMode: 'numeric', maxLength: 6, pattern: '[0-9]{6}' } }} />
+          </> : <>
           {signup && <TextField required label="Full name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} />}
           <TextField required type="email" label="Email address" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
           <TextField required type="password" label="Password" autoComplete={signup ? 'new-password' : 'current-password'}
             helperText={signup ? 'Use 6 to 128 characters.' : undefined}
             slotProps={{ htmlInput: signup ? { minLength: 6, maxLength: 128 } : {} }}
             value={password} onChange={e => setPassword(e.target.value)} />
-          <Button variant="contained" type="submit" loading={submitting}>
-            {signup ? 'Create account' : 'Sign in'}
+          </>}
+          <Button variant="contained" type="submit" loading={submitting} disabled={verifying && code.length !== 6}>
+            {verifying ? 'Verify and create account' : signup ? 'Send verification code' : 'Sign in'}
           </Button>
+          {verifying && <Stack direction="row" justifyContent="space-between">
+            <Button type="button" disabled={submitting} onClick={() => { setVerifying(false); setCode(''); }}>Edit details</Button>
+            <Button type="button" disabled={submitting || remaining > 0} onClick={resend}>
+              {remaining > 0 ? 'Resend in ' + remaining + 's' : 'Resend code'}
+            </Button>
+          </Stack>}
           <Button component={Link} to={signup ? '/sign-in' : '/register'} state={{ from }} disabled={submitting}>
             {signup ? 'Already registered? Sign in' : 'New to SiteIntel? Create an account'}
           </Button>

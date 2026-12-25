@@ -10,7 +10,8 @@ const WebsiteAnalytics = lazy(() => import('./features/website-analytics/Website
 const DomainsPage = lazy(() => import('./features/domains/DomainsPage'));
 import OverviewPage from './pages/OverviewPage';
 const SiteAuditPage = lazy(() => import('./pages/SiteAuditPage'));
-const SeoReports = lazy(() => import('./pages/SeoReports'));
+const SeoReports = () => <section><h1>SEO Reports</h1><p>Coming Soon</p>
+  <p>Search Console performance, queries and growth opportunities will be available here.</p></section>;
 
 
 export default function AccountRoutes() {

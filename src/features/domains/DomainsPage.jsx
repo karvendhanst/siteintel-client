@@ -241,7 +241,7 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
               {domain.verificationStatus !== 'verified' && (
                 <Alert severity="warning" sx={{ mb: 1.5 }}>
                   You can install this script now, but incoming events will be rejected until
-                  domain ownership is verified.
+                  ownership is verified and an Analytics trial or purchase is active.
                 </Alert>
               )}
               {scriptData?.trackingScript ? (
@@ -386,7 +386,7 @@ const DomainsPage = () => {
             Domain Registration
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Verify ownership to enable site audits and analytics. Install the tracking script to collect visitor data.
+            Register and verify websites for free. Choose a trial or purchase in Billing & Usage.
           </Typography>
         </Box>
         <Button

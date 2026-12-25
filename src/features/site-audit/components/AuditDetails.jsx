@@ -149,6 +149,8 @@ export default function AuditDetails({ auditId, initialTab = 'issues', onBack, o
 
   return (
     <Stack spacing={3}>
+      {audit?.trial && <Alert severity="info">Limited trial report covering up to {audit.config.maxPages} pages. This is a sample of your website.</Alert>}
+      {audit?.reportExpiresAt && <Typography variant="body2">Report available until {new Date(audit.reportExpiresAt).toLocaleDateString()}</Typography>}
       {/* Top Bar */}
       <Stack
         direction={{ xs: 'column', md: 'row' }}

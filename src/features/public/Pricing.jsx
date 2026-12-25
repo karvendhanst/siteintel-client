@@ -18,95 +18,33 @@ export async function fetchProducts({ signal }) {
   return result.data;
 }
 
-const number = value => value.toLocaleString('en-IN');
-
-function Purchase({ product }) {
-  const trial = product.type === 'trial';
-  const enabled = trial ? !product.preview : product.checkoutEnabled;
-  const destination = trial ? '/websites' : '/billing?offer=' + encodeURIComponent(product.code);
-  const label = trial ? 'Verify a website' : product.type === 'pass' ? 'Choose ' + product.name.replace(' Pass', '') : 'Buy now';
-  return <Button variant={product.type === 'pass' ? 'contained' : 'outlined'}
-    {...(enabled ? { component: Link, to: destination } : { disabled: true })}
-    aria-label={label + ' · ' + product.name} sx={{ whiteSpace: 'nowrap' }}>
-    {label}
-  </Button>;
-}
-
-export function Plan({ product, action }) {
-  const { limits: l, features, type } = product;
-  const rows = l ? [
-    [l.websites === 1 ? 'Website' : 'Websites', l.websites],
-    ['Pageviews', number(l.analyticsPageviews)],
-    ['Events', number(l.analyticsEvents)],
-    ['Site audits', l.auditRuns],
-    ['Pages per audit', number(l.pagesPerAudit)],
-    ['Lighthouse reports', l.lighthouseRuns],
-    ['Data retention', l.retentionDays + ' days'],
-    ['CSV export', features.csvExport ? 'Included' : 'Unavailable'],
-    ['Report downloads', features.reportDownload ? 'Included' : 'Unavailable'],
-  ] : [];
-  return <Stack component="article" sx={{ minWidth: 0, border: 1, borderColor: 'divider',
-    borderRadius: 1, bgcolor: 'background.paper', p: { xs: 2, sm: 2.25 }, gap: 1.5 }}>
-    <Typography component="h3" variant="body1" fontWeight={500}>{product.name}</Typography>
-    <Stack direction="row" alignItems="baseline" gap={1} flexWrap="wrap">
-      <Typography component="span" sx={{ fontSize: 28, fontWeight: 500, letterSpacing: '-.04em' }}>
-        {type === 'trial' ? 'Free' : money.format(product.amountPaise / 100)}
-      </Typography>
-      <Typography variant="body2" color="text.secondary">for {product.validityDays} days</Typography>
-    </Stack>
-    <Box component="dl" sx={{ m: 0, flex: 1, borderTop: 1, borderColor: 'divider', pt: 1 }}>
-      {rows.map(([name, value]) => <Stack key={name} direction="row" justifyContent="space-between" gap={1} py={0.55}>
-        <Typography component="dt" variant="body2" color="text.secondary">{name}</Typography>
-        <Typography component="dd" variant="body2" sx={{ m: 0, fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>{value}</Typography>
-      </Stack>)}
-    </Box>
-    {action ?? <Purchase product={product} />}
+export function ProductDetails({product:p}) {
+  const l = p.limits, t = p.trial;
+  return <Stack spacing={1}>
+    <Typography variant="body2" color="text.secondary">{p.description}</Typography>
+    <Typography fontWeight={600}>{money.format(p.amountPaise / 100)} {p.validityDays ? 'for '+p.validityDays+' days' : 'per full audit'}</Typography>
+    {l.analyticsEvents && <Typography variant="body2">{l.analyticsEvents.toLocaleString()} events · {l.retentionDays} days of history</Typography>}
+    {l.auditRuns && <Typography variant="body2">{l.auditRuns} audit · Up to {l.pagesPerAudit} pages and {l.lighthouseRuns} Lighthouse reports · Reports kept for {l.reportDays} days</Typography>}
+    {l.properties && <Typography variant="body2">One Search Console property · {l.historyDays} days of history</Typography>}
+    {t && <Typography variant="body2" color="text.secondary">Free trial · {t.hours ? t.hours+' hours' : t.pagesPerAudit+' pages and '+t.lighthouseRuns+' Lighthouse report'}
+      {t.analyticsEvents ? ' · '+t.analyticsEvents.toLocaleString()+' events' : ''}
+      {t.historyDays ? ' · '+t.historyDays+' days of history' : ''}</Typography>}
   </Stack>;
 }
-
-export function singleDescription(product) {
-  const l = product.limits;
-  if (!l) return 'Choose an individual service when you need it.';
-  if (product.features.analytics) return number(l.analyticsPageviews) + ' pageviews and ' +
-    number(l.analyticsEvents) + ' events · ' + product.validityDays + ' days of access · ' + l.retentionDays + ' days of retention';
-  if (product.features.siteAudit) return 'One scan of up to ' + number(l.pagesPerAudit) + ' pages';
-  return 'One page on mobile or desktop · Download included';
-}
-
-function Offers({ products }) {
-  const plans = products.filter(item => item.type !== 'one_time');
-  const singles = products.filter(item => item.type === 'one_time');
+function Offers({products}) {
+  const total = products.filter(p=>p.type==='module').reduce((sum,p)=>sum+p.amountPaise,0);
   return <>
-    <Typography variant="body2" color="text.secondary">
-      Start with a verified website. Pay once and renew when you need more access.
-    </Typography>
-    {plans.length > 0 && <>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0,1fr))',
-        lg: 'repeat(' + Math.min(plans.length, 4) + ', minmax(0,1fr))' }, gap: 1.5, mt: 3, mb: 1.5 }}>
-        {plans.map(product => <Plan product={product} key={product.code} />)}
-      </Box>
-      <Typography color="text.secondary" variant="body2">
-        Limits are shared across selected websites. One audit can run at a time per pass. No automatic renewal.
-      </Typography>
-    </>}
-    {singles.length > 0 && <>
-      <Typography component="h2" variant="body1" fontWeight={500} mt={4} mb={1}>Pay as you go</Typography>
-      <Typography color="text.secondary" variant="body2">Buy a single service for one verified website. No pass required.</Typography>
-      <Box sx={{ mt: 2, border: 1, borderRadius: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
-        {singles.map(product => <Box key={product.code} sx={{ display: 'grid', alignItems: 'center',
-          gridTemplateColumns: { xs: '1fr auto', sm: '1fr auto auto' }, gap: 1.5, p: 2,
-          '& + &': { borderTop: 1, borderColor: 'divider' } }}>
-          <Box sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}>
-            <Typography component="h3" variant="body1" fontWeight={500}>{product.name}</Typography>
-            <Typography color="text.secondary" variant="body2">{singleDescription(product)}</Typography>
-          </Box>
-          <Typography fontWeight={500} mr={1}>{product.startingPrice && 'From '}{money.format(product.amountPaise / 100)}</Typography>
-          <Purchase product={product} />
-        </Box>)}
-      </Box>
-    </>}
-    {!products.some(item => item.checkoutEnabled) &&
-      <Typography variant="body2" mt={2} color="text.secondary">Paid checkout is currently unavailable.</Typography>}
+    <Typography color="text.secondary" mb={3}>Register websites for free. Each purchase covers one verified website. Renew manually.</Typography>
+    <Box sx={{display:'grid',gap:2,gridTemplateColumns:{xs:'1fr',sm:'repeat(2,1fr)',lg:'repeat(4,1fr)'}}}>
+      {products.map(p=><Stack key={p.code} spacing={2} sx={{p:2.5,border:1,borderColor:'divider',borderRadius:2}}>
+        <Typography variant="h6">{p.name}</Typography>
+        <ProductDetails product={p}/>
+        {p.type==='bundle' && <Typography variant="body2">Save {money.format((total-p.amountPaise)/100)} compared with individual purchases</Typography>}
+        <Box flex={1}/>
+        {p.available ? <Button component={Link} to={'/billing?offer='+p.code} variant="outlined">Try or activate</Button> :
+          <Typography color="text.secondary">Coming Soon</Typography>}
+      </Stack>)}
+    </Box>
   </>;
 }
 

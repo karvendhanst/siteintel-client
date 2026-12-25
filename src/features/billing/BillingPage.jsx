@@ -1,21 +1,18 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useState, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle,
-  Divider, FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
+  Divider, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useWebsites } from '../../contexts/WebsiteContext';
 import { createAnalyticsClient } from '../../services/analyticsHttp';
 import NdeCommonLoader from '../../loader/NdeCommonLoader';
-import { fetchProducts, Plan, singleDescription } from '../public/Pricing';
+import { fetchProducts, ProductDetails } from '../public/Pricing';
 import { loadCheckout, money, openCheckout, receipt } from './checkout';
 
 const api = createAnalyticsClient();
 const quiet = { showErrorToast: false };
 const date = value => new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 const row = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: 1.5, py: 1.5 };
-const meters = { auditRuns: 'Site audits', lighthouseRuns: 'Lighthouse reports',
-  analyticsPageviews: 'Pageviews', analyticsEvents: 'Events' };
-
 function Section({ title, children }) {
   return <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
     {title && <Typography component="h2" variant="body1" fontWeight={500} mb={1}>{title}</Typography>}
@@ -30,55 +27,10 @@ function Results({ query, children }) {
   return children(query.data);
 }
 
-function Allowances({ product, remaining }) {
-  const { limits, features } = product;
-  const entries = Object.entries(meters).filter(([key]) => limits[key] > 0);
-  const details = [];
-  if (features.siteAudit) details.push(['Pages per audit', limits.pagesPerAudit], ['Concurrent audits', limits.concurrentAudits]);
-  if (features.analytics) details.push(['Data retention', limits.retentionDays + ' days']);
-  if (features.csvExport) details.push(['CSV export', 'Included']);
-  if (features.reportDownload) details.push(['Report downloads', 'Included']);
-  const terms = <Stack component="dl" spacing={1} sx={{ m: 0, mt: 1.5, maxWidth: 400 }}>
-    {details.map(([label, value]) => <Stack key={label} direction="row" justifyContent="space-between" gap={1}>
-      <Typography component="dt" variant="body2" color="text.secondary">{label}</Typography>
-      <Typography component="dd" variant="body2" sx={{ m: 0 }}>{value}</Typography>
-    </Stack>)}
-  </Stack>;
-  return <>
-    {remaining && <Typography variant="body2" color="text.secondary" mb={1.5}>Remaining usage</Typography>}
-    <Box sx={{ display: 'grid', columnGap: 3, rowGap: 2, my: 1.5,
-      gridTemplateColumns: remaining ? 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' : '1fr' }}>
-      {entries.map(([key, label]) => {
-        const total = limits[key];
-        const left = remaining?.[key];
-        return <Box key={key}>
-          <Stack direction="row" alignItems="baseline" justifyContent="space-between" flexWrap="wrap" gap={0.75}>
-            <Typography variant="body2">{label}</Typography>
-            <Typography component="span" variant="body2" fontWeight={500} sx={{ fontVariantNumeric: 'tabular-nums' }}>
-              {remaining ? <>
-                {left.toLocaleString()}
-                <Box component="span" color="text.secondary" fontWeight={400}> / {total.toLocaleString()}</Box>
-              </> : total.toLocaleString()}
-            </Typography>
-          </Stack>
-          {remaining && <Box role="meter" aria-label={label + ' remaining'} aria-valuenow={left}
-            aria-valuemin={0} aria-valuemax={total} sx={{ mt: 1, height: 5, bgcolor: 'action.selected', borderRadius: 1, overflow: 'hidden' }}>
-            <Box sx={{ height: '100%', width: (left / total * 100) + '%', bgcolor: 'primary.main' }} />
-          </Box>}
-        </Box>;
-      })}
-    </Box>
-    {details.length > 0 && (remaining ?
-      <Box component="details" sx={{ mt: 2.5, '& summary': { cursor: 'pointer', color: 'primary.main', width: 'fit-content', typography: 'body2' } }}>
-        <summary>Plan details</summary>{terms}
-      </Box> : terms)}
-  </>;
-}
-
-function History({ page, setPage, hideEmpty }) {
+function History({ page, setPage, hideEmpty, domainId }) {
   const query = useQuery({
-    queryKey: ['billing', 'history', page], retry: false,
-    queryFn: async ({ signal }) => (await api.get('/billing/payments', { page }, signal, quiet)).data,
+    queryKey: ['billing', 'history', domainId, page], retry: false,
+    queryFn: async ({ signal }) => (await api.get('/billing/payments', { page, domainId }, signal, quiet)).data,
   });
   if (hideEmpty && !query.isError && !query.data?.payments.length) return null;
   return <Section title="Payment history">
@@ -106,226 +58,153 @@ function History({ page, setPage, hideEmpty }) {
 }
 
 export default function BillingPage() {
-  const { verified, selectedDomainId, selectWebsite, loadingWebsites, websiteError, refreshWebsites } = useWebsites();
-  const client = useQueryClient();
-  const [page, setPage] = useState(1);
-  const [offer, setOffer] = useState(null);
-  const [ids, setIds] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(null);
-  const [error, setError] = useState('');
-  const request = useRef(null);
-  const access = useQuery({
-    queryKey: ['billing', 'access', selectedDomainId], enabled: !!selectedDomainId, retry: false,
-    queryFn: async ({ signal }) => (await api.get('/analytics/domains/' + selectedDomainId + '/access', {}, signal, quiet)).data,
-  });
-  const [params, setParams] = useSearchParams();
-  const requested = params.get('offer');
-  const [category, setCategory] = useState(null);
-  const catalog = useQuery({
-    enabled: Boolean(selectedDomainId && (requested || category)),
-    queryKey: ['public', 'products'], queryFn: fetchProducts, staleTime: 60000, retry: false });
-  const refresh = () => client.invalidateQueries({ queryKey: ['billing'] });
-
-  function closeDialog() {
-    if (busy) return;
-    setCategory(null);
-    setOffer(null);
-    if (requested) setParams({}, { replace: true });
-  }
-
-  function review(product) {
-    setIds([selectedDomainId]);
-    setOffer(product);
-    setError('');
-    request.current = null;
-  }
-
-  useEffect(() => {
-    if (!requested || !selectedDomainId || !catalog.data) return;
-    const product = catalog.data.find(p => p.code === requested && p.checkoutEnabled);
-    if (product) {
-      setIds([selectedDomainId]);
-      setOffer(product);
-      request.current = null;
-    } else {
-      setMessage(['info', 'This offer is unavailable. Choose a different purchase.']);
-    }
-    setParams({}, { replace: true });
-  }, [requested, selectedDomainId, catalog.data, setParams]);
-
-  async function pay() {
-    if (busy || !ids.length) return;
-    setBusy(true);
-    setError('');
-    let submitted = false;
-    try {
-      await loadCheckout();
-      request.current ||= crypto.randomUUID();
-      const { data } = await api.post('/billing/orders', {
-        code: offer.code, version: offer.version, domainIds: ids, requestId: request.current,
-      }, quiet);
-      const proof = await openCheckout(data, offer);
-      if (!proof) return;
-      submitted = true;
-      const result = await api.post('/billing/verify', proof, quiet);
-      const state = result.data.state;
-      setMessage(state === 'paid' ? ['success', 'Payment confirmed. Your access is active.']
-        : state === 'failed' ? ['error', 'Payment failed. No access was added.']
-        : state === 'refunded' ? ['info', 'This payment was refunded.']
-        : ['info', 'Payment confirmation is pending. Refresh your history before paying again.']);
-    } catch (err) {
-      if (submitted) setMessage(['warning', 'Payment confirmation is delayed. Check your history before retrying.']);
-      else setError(err.response?.data?.message || err.message);
-    } finally {
-      if (submitted) {
-        setOffer(null);
-        setCategory(null);
-        setPage(1);
-        refresh();
-      }
-      setBusy(false);
-    }
-  }
-
+  const { selectedDomainId, selectedWebsite, websites, verified, selectWebsite, loadingWebsites, websiteError } = useWebsites();
+  if (loadingWebsites) return <NdeCommonLoader height={120}/>;
+  if (websiteError) return <Alert severity="error">Could not load websites.</Alert>;
   return <Stack spacing={2}>
-    <Box sx={{ ...row, py: 0 }}>
-      <Box>
-        <Typography component="h1" variant="body1" fontWeight={500}>Usage &amp; Billing</Typography>
-        <Typography variant="body2" color="text.secondary">One-time purchases and prepaid access. No automatic renewal.</Typography>
-      </Box>
-      {selectedDomainId && <Button onClick={refresh}>Refresh</Button>}
+    <Typography component="h1" variant="h5">Billing &amp; Usage</Typography>
+    {!selectedDomainId ? <>
+      <Button component={Link} to="/websites">Register or verify a website for free</Button>
+      <AccountHistory/>
+    </> : <>
+      <TextField select label="Verified website" size="small" value={selectedDomainId}
+        onChange={e=>selectWebsite(e.target.value)} sx={{maxWidth:360}}>
+        {verified.map(w=><MenuItem value={w.domainId} key={w.domainId}>{w.host}</MenuItem>)}
+      </TextField>
+      <WebsiteBilling key={selectedDomainId} site={selectedWebsite} count={websites.length}/>
+    </>}
+  </Stack>;
+}
+
+function AccountHistory({domainId}) {
+  const [page,setPage] = useState(1);
+  return <History domainId={domainId} page={page} setPage={setPage}/>;
+}
+
+function WebsiteBilling({site,count}) {
+  const domainId = site.domainId;
+  const client = useQueryClient();
+  const [params] = useSearchParams();
+  const [offer,setOffer] = useState(null);
+  const [busy,setBusy] = useState(false);
+  const [notice,setNotice] = useState(null);
+  const [setup,setSetup] = useState('');
+  const [pin,setPin] = useState('');
+  const [sent,setSent] = useState(false);
+  const [immediate,setImmediate] = useState(false);
+  const request = useRef(null);
+  const catalog = useQuery({queryKey:['public','products'],queryFn:fetchProducts,staleTime:60000});
+  const access = useQuery({queryKey:['billing','access',domainId],refetchInterval:setup?4000:30000,
+    queryFn:async ({signal})=>(await api.get('/analytics/domains/'+domainId+'/access',{},signal,quiet)).data});
+  const status = useQuery({queryKey:['billing','trials',domainId],
+    queryFn:async ({signal})=>(await api.get('/billing/trials',{},signal,quiet)).data});
+  const rows = access.data || [];
+  const refresh = ()=>client.invalidateQueries({queryKey:['billing']});
+  async function perform(action) {
+    setBusy(true);
+    setNotice(null);
+    try { await action(); await refresh(); }
+    catch (err) { setNotice(['error',err.response?.data?.message || err.message]); }
+    finally { setBusy(false); }
+  }
+  async function email(code) {
+    await api.post('/billing/email',code ? {code} : {},quiet);
+    setSent(true);
+    setNotice(['success',code ? 'Email verified.' : 'Check your email for a six-digit verification code.']);
+  }
+  async function trial() {
+    const {data} = await api.post('/billing/trials',{domainId,code:'website_analytics'},quiet);
+    setSetup(data.url);
+  }
+  async function pay() {
+    await loadCheckout();
+    request.current ||= crypto.randomUUID();
+    const {data} = await api.post('/billing/orders',{code:offer.code,version:offer.version,
+      domainIds:[domainId],requestId:request.current,immediate},quiet);
+    const proof = await openCheckout(data,offer);
+    if (!proof) return;
+    setOffer(null);
+    try {
+      const result = await api.post('/billing/verify',proof,quiet);
+      setNotice(result.data.state==='paid' ? ['success','Payment confirmed. Check your updated access below.'] :
+        ['warning','Payment status is '+result.data.state+'. Check payment history before retrying.']);
+    } catch {
+      setNotice(['warning','Confirmation is delayed. Check payment history before retrying.']);
+    }
+  }
+  const paid = rows.filter(g=>g.features.analytics && !g.trial && !g.revoked && Date.parse(g.expiresAt)>Date.now());
+  const exhausted = paid.length>0 && paid.every(g=>g.active && !g.remaining.analyticsEvents);
+  const preview = useQuery({
+    queryKey:['billing','preview',domainId,offer?.code,offer?.version,immediate],
+    enabled:!!offer,retry:false,
+    queryFn:async ()=>(await api.post('/billing/checkout-preview',{
+      domainIds:[domainId],code:offer.code,version:offer.version,immediate
+    },quiet)).data
+  });
+  if (status.isError || access.isError || catalog.isError) return <Alert severity="error">Could not load billing. <Button onClick={()=>{refresh();catalog.refetch();}}>Retry</Button></Alert>;
+  if (!status.data || !access.data || !catalog.data) return <NdeCommonLoader height={120}/>;
+  const {emailVerified,used,websiteLimit} = status.data;
+  return <>
+    <Typography variant="body2">{count} of {websiteLimit} websites registered · Manual renewal only</Typography>
+    {notice && <Alert severity={notice[0]} onClose={()=>setNotice(null)}>{notice[1]}</Alert>}
+    {!emailVerified && <Section title="Verify your email to start free trials">
+      <Stack direction="row" flexWrap="wrap" gap={1}>
+        <Button disabled={busy} onClick={()=>perform(()=>email())}>{sent?'Resend code':'Send verification code'}</Button>
+        {sent && <><TextField size="small" label="Six-digit code" value={pin} onChange={e=>setPin(e.target.value)}/>
+          <Button disabled={busy || !/^\d{6}$/.test(pin)} onClick={()=>perform(()=>email(pin))}>Verify</Button></>}
+      </Stack>
+    </Section>}
+    <Box sx={{display:'grid',gap:2,gridTemplateColumns:{xs:'1fr',md:'repeat(2,minmax(0,1fr))'}}}>
+      {[...catalog.data].sort((a,b)=>Number(b.code===params.get('offer'))-Number(a.code===params.get('offer'))).map(p=>{
+        const analytics = p.code==='website_analytics';
+        const grants = rows.filter(g=>!g.revoked && (analytics ? g.features.analytics : p.code==='site_audit' ? g.features.siteAudit : g.code===p.code));
+        const active = grants.filter(g=>g.active);
+        const credits = active.reduce((n,g)=>n+g.remaining.auditRuns,0);
+        const eligible = p.available && p.trial && !used.includes(p.code) && !grants.some(g=>g.trial) && !(analytics && active.length);
+        return <Section key={p.code} title={p.name}>
+          <Stack spacing={1.5}>
+            <ProductDetails product={p}/>
+            {!p.available ? <Typography>Coming Soon</Typography> : <>
+              {analytics ? <>
+                {grants.filter(g=>g.active || Date.parse(g.startsAt)>Date.now()).map((g,i)=>{
+                  const left=g.remaining.analyticsEvents,total=g.limits.analyticsEvents;
+                  return <Alert key={i} severity={g.active && left<=total*.2?'warning':'info'}>
+                    {g.active ? (g.trial?'Trial active':'Active') : 'Scheduled from '+date(g.startsAt)} · Until {date(g.expiresAt)}
+                    {g.active && <div>{total-left} of {total} events used · {left ? left+' remaining':'Collection paused'}</div>}
+                  </Alert>;
+                })}
+                {!active.length && grants.length>0 && <Alert severity="warning">{grants[0].trial?'Trial expired':'Access expired'}. Data is retained for {p.limits.graceDays} days after expiry.</Alert>}
+                {eligible && <Button disabled={busy || !emailVerified} onClick={()=>perform(trial)}>Start {p.trial.hours}-hour free trial</Button>}
+                {setup && eligible && <Alert severity="info">Install the tracker from <Link to="/websites">Websites</Link>, then <a href={setup} target="_blank" rel="noreferrer">open your website</a> within 15 minutes. Your trial starts when the tracker confirms installation.</Alert>}
+              </> : <>
+                <Typography>{credits} audit credits available</Typography>
+                {(eligible || credits>0) && <Button component={Link} to="/audit">{eligible?'Run free limited audit':'Open Site Audit'}</Button>}
+              </>}
+              <Button variant="outlined" disabled={busy || !p.checkoutEnabled} onClick={()=>{request.current=null;setImmediate(false);setOffer(p);}}>
+                {p.checkoutEnabled ? (analytics ? (active.length?'Renew Analytics':'Activate Analytics') : 'Buy audit credit')+' · '+money(p.amountPaise) : 'Checkout unavailable'}
+              </Button>
+            </>}
+          </Stack>
+        </Section>;
+      })}
     </Box>
-    {message && <Alert severity={message[0]} onClose={() => setMessage(null)}>{message[1]}</Alert>}
-    <Section title={selectedDomainId ? null : "Verify a website to get started"}>
-      {loadingWebsites ? <NdeCommonLoader height={72} /> : websiteError ?
-        <Button onClick={() => refreshWebsites()}>Retry loading websites</Button> :
-        !selectedDomainId ? <>
-          <Typography variant="body2">Verify a domain to view usage and purchase access.</Typography>
-          <Button component={Link} to="/websites" variant="contained" sx={{ mt: 2 }}>Register domain</Button>
-        </> : <>
-          {verified.length === 1 ?
-            <Typography variant="body1" component="h2" fontWeight={500} sx={{ overflowWrap: 'anywhere' }}>{verified[0].host}</Typography> :
-          <TextField select size="small" label="Verified website" value={selectedDomainId}
-            onChange={e => selectWebsite(e.target.value)} sx={{ width: '100%', maxWidth: 360, my: 1 }}>
-            {verified.map(site => <MenuItem key={site.domainId} value={site.domainId}>{site.host}</MenuItem>)}
-          </TextField>}
-          <Divider sx={{ my: 2 }} />
-          <Results query={access}>{items => {
-            const active = items.filter(item => item.active && (!item.expiresAt || Date.parse(item.expiresAt) > Date.now()));
-            return active.length ? <Stack divider={<Divider />}>{active.map((item, index) =>
-              <Box key={index} sx={{ '& + &': { mt: 2 }, py: 0.5 }}>
-                <Stack direction="row" alignItems="baseline" justifyContent="space-between" flexWrap="wrap" gap={0.5} mb={2}>
-                  <Typography variant="body1" fontWeight={500}>{item.name}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {item.expiresAt ? 'Valid until ' + date(item.expiresAt) : 'No expiry'}
-                  </Typography>
-                </Stack>
-                {item.websiteCount > 1 && <Typography variant="body2" color="text.secondary">Shared across {item.websiteCount} websites</Typography>}
-                <Allowances product={item} remaining={item.remaining} />
-              </Box>)}</Stack> : <Typography variant="body2" color="text.secondary">
-                {items.length && !items[0].revoked && items[0].expiresAt ? 'Access ended on ' + date(items[0].expiresAt) + '. ' : 'No active access. '}
-                Buy a single service or choose a prepaid pass.</Typography>;
-          }}</Results>
-          <Divider sx={{ my: 2 }} />
-          <Stack direction={{ xs: 'column', sm: 'row' }} gap={1.25} justifyContent="flex-end">
-            <Button variant="outlined" onClick={() => setCategory('one_time')}>Buy additional usage</Button>
-            <Button variant="contained" onClick={() => setCategory('pass')}>Upgrade or renew</Button>
-          </Stack>
-        </>}
-    </Section>
-    <History page={page} setPage={setPage} hideEmpty={!selectedDomainId} />
-    <Dialog open={Boolean(selectedDomainId && (offer || category || requested))} onClose={closeDialog}
-      PaperProps={{ sx: { m: { xs: 1.5, sm: 4 }, width: { xs: 'calc(100% - 24px)', sm: '100%' },
-        '& .MuiDialogTitle-root': { typography: 'body1', fontWeight: 500, px: 2.5, py: 2 },
-        '& .MuiDialogContent-root': { px: 2.5 },
-        '& .MuiDialogActions-root': { px: 2.5, py: 1.75, gap: 1 } } }}
-      fullWidth maxWidth={offer ? 'xs' : category === 'pass' ? 'md' : 'sm'}>
-      {!offer && (category || requested) && <>
-        <DialogTitle>{requested ? 'Review purchase' : category === 'pass' ? 'Compare prepaid passes' : 'Buy additional usage'}</DialogTitle>
-        <DialogContent dividers>
-          <Results query={catalog}>{products => {
-            if (requested) return null;
-            const options = products.filter(p => p.checkoutEnabled && p.type === category);
-            if (!options.length) return <Typography variant="body2">
-              Checkout is currently unavailable. <Button component={Link} to="/pricing">View pricing</Button>
-            </Typography>;
-            if (category === 'pass') return <>
-              <Typography variant="body2" color="text.secondary" mb={2}>
-                Share limits across selected websites. Renew manually.
-              </Typography>
-              <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0,1fr))' } }}>
-                {options.map(p => <Plan key={p.code} product={p} action={
-                  <Button variant="contained" onClick={() => review(p)}>
-                    {access.data?.some(item => item.code === p.code) ? 'Renew pass' : 'Choose pass'}
-                  </Button>
-                } />)}
-              </Box>
-            </>;
-            return <Stack divider={<Divider />}>{options.map(p =>
-              <Box key={p.code} sx={{ ...row, py: 2 }}>
-                <Box flex="1 1 220px">
-                  <Typography variant="body2" fontWeight={500} mb={0.5}>{p.name}</Typography>
-                  <Typography variant="body2" color="text.secondary">{singleDescription(p)}</Typography>
-                </Box>
-                <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} sx={{ width: { xs: '100%', sm: 'auto' } }}>
-                  <Typography variant="body2" fontWeight={500}>{money(p.amountPaise)}</Typography>
-                  <Button size="small" variant="outlined" onClick={() => review(p)}>Review purchase</Button>
-                </Stack>
-              </Box>)}</Stack>;
-          }}</Results>
-        </DialogContent>
-        <DialogActions><Button onClick={closeDialog}>Close</Button></DialogActions>
-      </>}
+    <AccountHistory domainId={domainId}/>
+    <Dialog open={!!offer} onClose={()=>!busy && setOffer(null)} fullWidth maxWidth="xs">
       {offer && <>
-        <DialogTitle>Review purchase</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={2} py={0.5}>
-            <Box>
-              <Stack direction="row" justifyContent="space-between" alignItems="baseline" gap={2}>
-                <Typography variant="body1" fontWeight={500}>{offer.name}</Typography>
-                <Typography variant="body1" fontWeight={500}>{money(offer.amountPaise)}</Typography>
-              </Stack>
-              {offer.type === 'one_time' ?
-                <Typography variant="body2" color="text.secondary" mt={0.5}>{singleDescription(offer)}</Typography> :
-                <Box component="details" mt={1} sx={{ '& summary': { cursor: 'pointer', typography: 'body2', color: 'primary.main' } }}>
-                  <summary>Included usage</summary>
-                  <Allowances product={offer} />
-                </Box>}
-            </Box>
-            {offer.scope === 'account' ? <Box>
-              <Typography variant="body2" color="text.secondary">
-                Select up to {offer.limits.websites} websites to share this pass
-              </Typography>
-              <Stack mt={0.5}>{verified.map(({ domainId, host }) =>
-                <FormControlLabel key={domainId} label={<Typography variant="body2">{host}</Typography>}
-                  sx={{ overflowWrap: 'anywhere', mr: 0 }}
-                  control={<Checkbox size="small" checked={ids.includes(domainId)} disabled={busy ||
-                    (!ids.includes(domainId) && ids.length >= offer.limits.websites)}
-                    onChange={e => {
-                      request.current = null;
-                      setIds(e.target.checked ? [...ids, domainId] : ids.filter(id => id !== domainId));
-                    }} />} />)}</Stack>
-            </Box> : <Stack direction="row" justifyContent="space-between" gap={1} flexWrap="wrap">
-              <Typography variant="body2" color="text.secondary">Website</Typography>
-              <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
-                {verified.find(site => site.domainId === ids[0])?.host}
-              </Typography>
-            </Stack>}
-            {offer.validityDays && <Typography variant="body2" color="text.secondary">
-              {offer.type === 'pass' ? offer.validityDays + ' days from payment. No automatic renewal.' : 'No automatic renewal.'}
-              {access.data?.some(item => item.code === offer.code && item.active) && ' This purchase starts immediately, even if you have time left.'}
-            </Typography>}
-            {error && <Alert severity="error">{error}</Alert>}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button disabled={busy} onClick={() => setOffer(null)}>{category ? 'Back' : 'Cancel'}</Button>
-          <Button variant="contained" disabled={busy || !ids.length || ids.some(id => !verified.some(site => site.domainId === id))} onClick={pay}>
-            {busy ? 'Processing…' : 'Pay ' + money(offer.amountPaise)}
-          </Button>
-        </DialogActions>
+        <DialogTitle>{offer.name} · {site.host}</DialogTitle>
+        <DialogContent><Stack spacing={2}>
+          <ProductDetails product={offer}/>
+          {preview.isError ? <Alert severity="warning">Unable to confirm this offer. Close and retry.</Alert> :
+            preview.data && (preview.data.expiresAt ? <Typography>Estimated access from {date(preview.data.startsAt)} to {date(preview.data.expiresAt)}. No automatic renewal.</Typography> :
+              <Typography>Your credit stays available until consumed or refunded.</Typography>)}
+          {exhausted && offer.features.analytics && <Button disabled={busy} onClick={()=>{request.current=null;setImmediate(!immediate);}}>
+            {immediate?'Schedule after current period':'Start immediately instead of waiting for expiry'}</Button>}
+          <Typography>Total {money(offer.amountPaise)} · Test checkout only. No tax charged.</Typography>
+          {notice?.[0]==='error' && <Alert severity="error">{notice[1]}</Alert>}
+        </Stack></DialogContent>
+        <DialogActions><Button disabled={busy} onClick={()=>setOffer(null)}>Cancel</Button>
+          <Button variant="contained" disabled={busy || preview.isFetching || preview.isError || preview.data?.amountPaise!==offer.amountPaise} onClick={()=>perform(pay)}>Pay {money(offer.amountPaise)}</Button></DialogActions>
       </>}
     </Dialog>
-  </Stack>;
+  </>;
 }

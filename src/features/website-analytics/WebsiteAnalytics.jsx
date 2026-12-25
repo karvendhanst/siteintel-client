@@ -171,7 +171,7 @@ function WebsiteAnalytics(props) {
   const query = useQuery({
     queryKey: ['billing', 'analytics-policy', selectedDomainId],
     queryFn: ({ signal }) => billing.get('/analytics/domains/' + selectedDomainId + '/access', {}, signal, { showErrorToast: false }),
-    enabled: !!selectedDomainId, retry: false,
+    enabled: !!selectedDomainId, retry: false, refetchInterval: 30000,
   });
   const [now, setNow] = useState(Date.now);
   const grants = query.data?.data.filter(item => item.active && item.features.analytics &&
@@ -184,21 +184,20 @@ function WebsiteAnalytics(props) {
   }, [nextExpiry, now]);
   if (query.isLoading) return <PageLoader />;
   if (query.isError) return <Button onClick={() => query.refetch()}>Retry loading analytics access</Button>;
-  if (!query.data?.enforceAnalytics) return <Dashboard {...props} />;
+  if (!query.data?.enforceAnalytics) return null;
   if (!grants.length) return <Paper variant="outlined" sx={{ p: 2.5 }}>
     <Typography fontWeight={500}>Analytics access is inactive</Typography>
     <Typography variant="body2" color="text.secondary" my={1}>Review available access for this website to resume tracking.</Typography>
-    <Button component={Link} to="/billing" variant="outlined">Usage &amp; Billing</Button>
+    <Button component={Link} to="/billing" variant="outlined">Billing &amp; Usage</Button>
   </Paper>;
   const days = Math.max(...grants.map(item => item.limits.retentionDays));
-  const views = grants.reduce((n, item) => n + item.remaining.analyticsPageviews, 0);
   const events = grants.reduce((n, item) => n + item.remaining.analyticsEvents, 0);
   return <>
     <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
       <Typography variant="body2" color="text.secondary">
-        {days} days of history · {views ? views.toLocaleString() + ' pageviews left' : 'Pageview collection paused'} · {events ? events.toLocaleString() + ' events left' : 'Event collection paused'}
+        {grants.some(g=>g.trial)?'Trial active':'Active'} · {days} days of history · {events ? events.toLocaleString()+' events left' : 'Event collection paused'} · {Number.isFinite(nextExpiry) && 'Expires '+new Date(nextExpiry).toLocaleString()}
       </Typography>
-      <Button size="small" component={Link} to="/billing">Usage &amp; Billing</Button>
+      <Button size="small" component={Link} to="/billing">Billing &amp; Usage</Button>
     </Stack>
     <Dashboard key={selectedDomainId + ':' + days} {...props} csvExport={grants.some(g => g.features.csvExport)} />
   </>;
