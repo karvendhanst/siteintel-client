@@ -254,7 +254,9 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
                   )}
                   <CodeBlock value={scriptData.trackingScript} label="Add once inside <head>" />
                   <Typography variant="body2">
-                    After the script loads, call this when a visitor accepts analytics. First consent reloads the page.
+                    The tracker asks visitors before collecting analytics. If you use your own banner,
+                    add <code>data-consent-ui="external"</code> to the script and call this after
+                    the visitor accepts and the script loads. First consent reloads the page.
                   </Typography>
                   <CodeBlock value="window.SiteIntel?.grantConsent?.();" label="Consent callback" />
                   <Typography variant="body2" color="text.secondary">
