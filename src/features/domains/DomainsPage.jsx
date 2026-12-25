@@ -57,29 +57,17 @@ const copyText = async (text, label = 'Copied') => {
 };
 
 const CodeBlock = ({ value, label }) => (
-  <Box
-    sx={{
-      bgcolor: 'grey.900',
-      color: 'grey.100',
-      borderRadius: 1,
-      p: 1.5,
-      fontSize: 12,
-      position: 'relative',
-      overflowX: 'auto',
-      whiteSpace: 'pre-wrap',
-      wordBreak: 'break-all',
-    }}
-  >
-    {value}
-    <Tooltip title={`Copy ${label}`}>
-      <IconButton
-        size="small"
-        onClick={() => copyText(value, label)}
-        sx={{ position: 'absolute', top: 6, right: 6, color: 'grey.300' }}
-      >
-        <ContentCopyIcon fontSize="small" />
-      </IconButton>
-    </Tooltip>
+  <Box sx={{ bgcolor: 'grey.900', color: 'grey.100', borderRadius: 1, overflow: 'hidden' }}>
+    <Stack direction="row" alignItems="center" justifyContent="space-between"
+      sx={{ px: 1.5, py: 0.5, borderBottom: '1px solid', borderColor: 'grey.800' }}>
+      <Typography variant="caption" color="grey.300">{label}</Typography>
+      <Button size="small" startIcon={<ContentCopyIcon />} aria-label={`Copy ${label}`}
+        onClick={() => copyText(value, label)} sx={{ color: 'grey.100' }}>Copy</Button>
+    </Stack>
+    <Box component="pre" sx={{ m: 0, p: 1.5, fontFamily: 'ui-monospace, Consolas, monospace',
+      fontSize: 13, lineHeight: 1.7, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+      <code>{value}</code>
+    </Box>
   </Box>
 );
 
@@ -258,21 +246,18 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
               )}
               {scriptData?.trackingScript ? (
                 <Stack spacing={1.5}>
-                  {/data-tracker-server="https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/"]/i.test(scriptData.trackingScript) && (
+                  {/src="https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/"]/i.test(scriptData.trackingScript) && (
                     <Alert severity="warning">
-                      This script uses a local server. For public traffic, set ANALYTICS_SERVER_URL
-                      to your public HTTPS API address, restart the API and reinstall the updated script.
+                      Local testing only. Set ANALYTICS_SERVER_URL to your public HTTPS endpoint and restart the API before copying.
                     </Alert>
                   )}
-                  <CodeBlock value={scriptData.trackingScript} label="Tracking script" />
+                  <CodeBlock value={scriptData.trackingScript} label="Add once inside <head>" />
                   <Typography variant="body2">
-                    After the tracker loads, call the following only when the visitor accepts
-                    analytics in your consent banner. The first approval reloads the page.
+                    After the script loads, call this when a visitor accepts analytics. First consent reloads the page.
                   </Typography>
-                  <CodeBlock value="window.NDEAnalytics?.grantConsent?.();" label="Consent callback" />
+                  <CodeBlock value="window.SiteIntel?.grantConsent?.();" label="Consent callback" />
                   <Typography variant="body2" color="text.secondary">
-                    To test, accept analytics on your site, switch tabs to send the pageview,
-                    then refresh Analytics.
+                    To test, accept analytics, switch tabs and refresh Analytics.
                   </Typography>
                 </Stack>
               ) : (

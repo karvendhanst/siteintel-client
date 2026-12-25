@@ -12,6 +12,7 @@ import Dashboard from '@mui/icons-material/DashboardOutlined';
 import Language from '@mui/icons-material/LanguageOutlined';
 import Chart from '@mui/icons-material/BarChartOutlined';
 import Audit from '@mui/icons-material/FactCheckOutlined';
+import Insights from '@mui/icons-material/InsightsOutlined';
 import { useAuth } from '../features/auth/AuthContext';
 import { useWebsites } from '../contexts/WebsiteContext';
 
@@ -20,6 +21,7 @@ const links = [
   ['/websites', 'Domain Registration', Language],
   ['/analytics', 'Analytics', Chart],
   ['/audit', 'Site Audit', Audit],
+  ['/seo-reports', 'SEO Reports', Insights],
   ['/billing', 'Usage & Billing', Receipt],
 ];
 

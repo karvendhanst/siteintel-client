@@ -10,6 +10,7 @@ const WebsiteAnalytics = lazy(() => import('./features/website-analytics/Website
 const DomainsPage = lazy(() => import('./features/domains/DomainsPage'));
 import OverviewPage from './pages/OverviewPage';
 const SiteAuditPage = lazy(() => import('./pages/SiteAuditPage'));
+const SeoReports = lazy(() => import('./pages/SeoReports'));
 
 
 export default function AccountRoutes() {
@@ -26,7 +27,7 @@ export default function AccountRoutes() {
   }
 
   if (authRoute) {
-    return <Navigate to={state?.from && /^\/(overview|websites|analytics|audit|billing)(\/|$)/.test(state.from) ? state.from : '/overview'} replace />;
+    return <Navigate to={state?.from && /^\/(overview|websites|analytics|audit|seo-reports|billing)(\/|$)/.test(state.from) ? state.from : '/overview'} replace />;
   }
 
   return (
@@ -39,6 +40,7 @@ export default function AccountRoutes() {
           <Route path="/websites" element={<DomainsPage />} />
           <Route path="/domains" element={<Navigate to="/websites" replace />} />
           <Route path="/analytics" element={<WebsiteAnalytics />} />
+          <Route path="/seo-reports" element={<SeoReports />} />
           <Route path="/audit" element={<SiteAuditPage />} />
           <Route path="/audit/:auditId" element={<SiteAuditPage />} />
           <Route path="/audit/:auditId/lighthouse/:runId" element={<SiteAuditPage />} />
