@@ -34,8 +34,8 @@ export function createSiteIntelTheme(mode) {
   const isDark = mode === 'dark';
   const colors = isDark ? dark : light;
   const contrastText = isDark ? dark.background : light.surface;
-  const body1 = { fontSize: '0.875rem', lineHeight: 1.5, fontWeight: 400, color: colors.textPrimary };
-  const body2 = { fontSize: '0.8125rem', lineHeight: 1.5, fontWeight: 400, color: colors.textSecondary };
+  const body1 = { fontSize: '0.8125rem', lineHeight: 1.5, fontWeight: 400, color: colors.textPrimary };
+  const body2 = { fontSize: '0.75rem', lineHeight: 1.5, fontWeight: 400, color: colors.textSecondary };
   const title = { ...body1, fontWeight: 500 };
   return createTheme({
     palette: {
@@ -76,6 +76,7 @@ export function createSiteIntelTheme(mode) {
       borderRadius,
     },
     typography: {
+      fontSize: 13,
       fontFamily: '"Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
       fontWeightBold: 500,
       h1: title,
@@ -89,7 +90,7 @@ export function createSiteIntelTheme(mode) {
       body1,
       body2,
       caption: { fontSize: '0.75rem', color: colors.textSecondary },
-      button: { textTransform: 'none', fontWeight: 500, fontSize: '0.8125rem' },
+      button: { textTransform: 'none', fontWeight: 500, fontSize: '0.75rem' },
     },
     components: {
       MuiCssBaseline: {

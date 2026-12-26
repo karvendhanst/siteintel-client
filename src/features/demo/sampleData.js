@@ -23,7 +23,7 @@ function buildSessions() {
     return { day: i + 1, source, device, country, page, views, orders: Number(order) };
   }));
 }
-const sessions = buildSessions();
+export const sessions = buildSessions();
 
 export function analytics(days, filter) {
   const rows = sessions.filter(row => row.day > 28 - days && (!filter || row[filter.key] === filter.value));

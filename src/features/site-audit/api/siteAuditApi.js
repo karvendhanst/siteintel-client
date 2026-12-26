@@ -1,3 +1,4 @@
+import { demoMode } from '../../../demoMode';
 import { useSyncExternalStore } from 'react';
 
 import { auditBase as BASE_URL } from '../../../services/apiOrigin';
@@ -20,6 +21,7 @@ export function useIsFetching() {
 }
 
 async function request(path, { method = 'GET', body, raw = false } = {}) {
+  if (demoMode) return import('../../demo/audits').then(m => m.report(path, method));
   inFlightCount += 1;
   notifyLoading();
   try {
@@ -96,8 +98,8 @@ export const siteAuditApi = {
     (await request(`/audits/${id}/lighthouse/${runId}/report.html`, { raw: true })).text(),
   cancelAudit: (id) => request(`/audits/${id}/cancel`, { method: 'POST' }),
   deleteAudit: (id) => request(`/audits/${id}`, { method: 'DELETE' }),
-  getAuditStreamUrl: (id) => `${BASE_URL}/audits/${id}/events`,
-  getAllAuditsStreamUrl: (projectId) => `${BASE_URL}/audits/events` + buildQuery({ projectId }),
+  getAuditStreamUrl: (id) => demoMode ? null : `${BASE_URL}/audits/${id}/events`,
+  getAllAuditsStreamUrl: (projectId) => demoMode ? null : `${BASE_URL}/audits/events` + buildQuery({ projectId }),
   downloadIssuesCsv: async (id) => {
     const blob = await (await request(`/audits/${id}/issues.csv`, { raw: true })).blob();
     const url = URL.createObjectURL(blob);

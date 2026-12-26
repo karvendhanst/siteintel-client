@@ -60,8 +60,9 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => {
+export const useAuth = (optional = false) => {
   const ctx = useContext(AuthContext);
+  if (!ctx && optional) return {};
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
 };

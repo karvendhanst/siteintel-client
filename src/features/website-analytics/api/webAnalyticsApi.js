@@ -1,7 +1,11 @@
+import { demoMode } from '../../../demoMode';
 import { createAnalyticsClient } from '../../../services/analyticsHttp';
 
-const client = createAnalyticsClient('/analytics/web');
-const { get, download } = client;
+const client = demoMode ? {} : createAnalyticsClient('/analytics/web');
+const get = (path, params, signal) => demoMode
+  ? import('../../demo/traffic').then(m => m.report(path, params))
+  : client.get(path, params, signal);
+const download = demoMode ? () => Promise.reject(Error('Demo report')) : client.download;
 
 export const webAnalyticsApi = {
   context: (params, signal) => get('/context', params, signal),

@@ -1,9 +1,10 @@
+import { demoMode } from '../demoMode';
 export const useAnalyticsPermission = () => ({
   canView: true,
-  canCreate: true,
-  canUpdate: true,
-  canDelete: true,
-  can: () => true,
+  canCreate: !demoMode,
+  canUpdate: !demoMode,
+  canDelete: !demoMode,
+  can: () => !demoMode,
 });
 
 export const isAnalyticsPermissionError = (error) =>

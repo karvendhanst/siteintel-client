@@ -1,3 +1,4 @@
+import {responsiveTable} from '../../../components/responsiveTable';
 import { memo, useState } from 'react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -58,7 +59,7 @@ const VisitorsPanel = () => {
   return (
     <PanelState query={query} empty={!data?.rows?.length}>
       <Box sx={{ overflowX: 'auto' }}>
-        <Table size="small" aria-label="Recent visitors">
+        <Table sx={responsiveTable(["","Source","Visits","Last seen"],"md")} size="small" aria-label="Recent visitors">
           <TableHead>
             <TableRow sx={tableHeadRowSx}>
               <TableCell>
@@ -165,7 +166,7 @@ const CtaClicksPanel = () => {
         divided by unique visitors who viewed that page.
       </Typography>
       <Box sx={{ overflowX: 'auto' }}>
-        <Table size="small" aria-label="CTA clicks">
+        <Table sx={responsiveTable(["","Page","Destination","Clicks","Users","Click rate"],"md")} size="small" aria-label="CTA clicks">
           <TableHead>
             <TableRow sx={tableHeadRowSx}>
               <TableCell>

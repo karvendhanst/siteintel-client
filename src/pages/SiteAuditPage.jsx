@@ -1,3 +1,4 @@
+import { demoMode } from '../demoMode';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, Button } from '@mui/material';
@@ -110,13 +111,13 @@ export default function SiteAuditPage() {
 
   return (
     <Stack spacing={3}>
-      <HeroLauncher key={selectedDomainId} onStarted={handleStartAudit} />
+      {demoMode ? <Button href="/register">Sign up to run an audit</Button> : <HeroLauncher key={selectedDomainId} onStarted={handleStartAudit} />}
       {isError ? <Button onClick={() => fetchAudits()}>Retry loading audit history</Button> : <AuditHistoryList
         audits={audits}
         loading={loading}
         onOpen={(id) => navigate(`/audit/${encodeURIComponent(id)}`)}
         onCancel={handleCancelAudit}
-        onDelete={handleDeleteAudit}
+        onDelete={demoMode ? undefined : handleDeleteAudit}
         onRefresh={() => fetchAudits()}
       />}
     </Stack>

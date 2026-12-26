@@ -8,7 +8,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useWebsites } from '../../contexts/WebsiteContext';
 import { createAnalyticsClient } from '../../services/analyticsHttp';
 import NdeCommonLoader from '../../loader/NdeCommonLoader';
-import { fetchProducts, ProductDetails } from '../public/Pricing';
+import { fetchProducts, ProductDetails, canBuy, showOffer, isBundle } from '../public/Pricing';
 import { loadCheckout, money, openCheckout, receipt } from './checkout';
 
 const api = createAnalyticsClient();
@@ -156,16 +156,26 @@ function WebsiteBilling({site,count}) {
       </Stack>
     </Section>}
     <Box sx={{display:'grid',gap:2,gridTemplateColumns:{xs:'1fr',md:'repeat(2,minmax(0,1fr))'}}}>
-      {[...catalog.data].sort((a,b)=>Number(b.code===params.get('offer'))-Number(a.code===params.get('offer'))).map(p=>{
+      {catalog.data.filter(showOffer).sort((a,b)=>Number(b.code===params.get('offer'))-Number(a.code===params.get('offer'))).map(p=>{
         const analytics = p.code==='website_analytics';
-        const grants = rows.filter(g=>!g.revoked && (analytics ? g.features.analytics : p.code==='site_audit' ? g.features.siteAudit : g.code===p.code));
+        const grants = rows.filter(g=>!g.revoked && (analytics ? g.features.analytics : p.code==='site_audit' ? g.features.siteAudit : p.code==='seo_reports' ? g.features.seo : g.code===p.code));
         const active = grants.filter(g=>g.active);
         const credits = active.reduce((n,g)=>n+g.remaining.auditRuns,0);
         const eligible = p.available && p.trial && !used.includes(p.code) && !grants.some(g=>g.trial) && !(analytics && active.length);
         return <Section key={p.code} title={p.name}>
           <Stack spacing={1.5}>
             <ProductDetails product={p}/>
-            {p.code==='seo_reports' ? <>
+            {isBundle(p) ? <>
+              {grants.filter(g=>g.active || Date.parse(g.startsAt)>Date.now()).map(g=>
+                <Alert key={g.startsAt} severity="info">
+                  {g.active?'Active':'Scheduled from '+date(g.startsAt)} until {date(g.expiresAt)}
+                  {g.active && <div>{g.remaining.analyticsEvents.toLocaleString()} events and {g.remaining.auditRuns} audit credits remaining</div>}
+                </Alert>)}
+              <Typography variant="body2">One verified website. No bundle trial or automatic renewal. Check the start date before paying if you already have access.</Typography>
+              <Button variant="contained" disabled={busy || !canBuy(p)} onClick={()=>{request.current=null;setImmediate(false);setOffer(p);}}>
+                {canBuy(p)?(active.length?'Renew All Access':'Buy All Access')+' - '+money(p.amountPaise):'All Access checkout unavailable'}
+              </Button>
+            </> : p.code==='seo_reports' ? <>
               <Typography>{active.length ? 'Active until '+date(active[0].expiresAt) : eligible ? 'Trial available after Google authorization' : 'Trial already used'}</Typography>
               <Button component={Link} to="/seo-reports" variant="outlined">Open SEO Reports</Button>
             </> : !p.available ? <Typography>Coming Soon</Typography> : <>
@@ -184,8 +194,8 @@ function WebsiteBilling({site,count}) {
                 <Typography>{credits} audit credits available</Typography>
                 {(eligible || credits>0) && <Button component={Link} to="/audit">{eligible?'Run free limited audit':'Open Site Audit'}</Button>}
               </>}
-              <Button variant="outlined" disabled={busy || !p.checkoutEnabled} onClick={()=>{request.current=null;setImmediate(false);setOffer(p);}}>
-                {p.checkoutEnabled ? (analytics ? (active.length?'Renew Analytics':'Activate Analytics') : 'Buy audit credit')+' · '+money(p.amountPaise) : 'Checkout unavailable'}
+              <Button variant="outlined" disabled={busy || !canBuy(p)} onClick={()=>{request.current=null;setImmediate(false);setOffer(p);}}>
+                {canBuy(p) ? (analytics ? (active.length?'Renew Analytics':'Activate Analytics') : 'Buy audit credit')+' · '+money(p.amountPaise) : 'Checkout unavailable'}
               </Button>
             </>}
           </Stack>
@@ -197,13 +207,14 @@ function WebsiteBilling({site,count}) {
       {offer && <>
         <DialogTitle>{offer.name} · {site.host}</DialogTitle>
         <DialogContent><Stack spacing={2}>
-          <ProductDetails product={offer}/>
+          <ProductDetails product={offer} checkout/>
+          {isBundle(offer) && <Typography>Website Analytics, Site Audit and SEO Reports start together for {site.host}.</Typography>}
           {preview.isError ? <Alert severity="warning">Unable to confirm this offer. Close and retry.</Alert> :
             preview.data && (preview.data.expiresAt ? <Typography>Estimated access from {date(preview.data.startsAt)} to {date(preview.data.expiresAt)}. No automatic renewal.</Typography> :
               <Typography>Your credit stays available until consumed or refunded.</Typography>)}
-          {exhausted && offer.features.analytics && <Button disabled={busy} onClick={()=>{request.current=null;setImmediate(!immediate);}}>
+          {exhausted && offer.code==='website_analytics' && <Button disabled={busy} onClick={()=>{request.current=null;setImmediate(!immediate);}}>
             {immediate?'Schedule after current period':'Start immediately instead of waiting for expiry'}</Button>}
-          <Typography>Total {money(offer.amountPaise)} · {preview.data?.mode === 'test' && 'Test checkout only. '} No tax charged.</Typography>
+          <Typography>Total {money(offer.amountPaise)} · {preview.data?.mode === 'test' && 'Test checkout only. '} No tax charged. One website · One-time payment · No automatic renewal.</Typography>
           {notice?.[0]==='error' && <Alert severity="error">{notice[1]}</Alert>}
         </Stack></DialogContent>
         <DialogActions><Button disabled={busy} onClick={()=>setOffer(null)}>Cancel</Button>

@@ -115,7 +115,7 @@ const DomainSetupDialog = ({ domainId, onClose }) => {
 
   return (
     <Dialog open={Boolean(domainId)} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <DialogTitle sx={{ display: 'flex', flexWrap:'wrap', gap:1, overflowWrap:'anywhere', alignItems: 'center', justifyContent: 'space-between' }}>
         <Box>
           <Typography variant="body1" fontWeight={500}>
             {domain?.domainName || 'Domain Setup'}

@@ -1,3 +1,4 @@
+import { demoMode } from '../../../demoMode';
 import { responsiveTable } from '../../../components/responsiveTable';
 import NdeCommonLoader from '../../../loader/NdeCommonLoader';
 import { useEffect, useState } from 'react';
@@ -100,7 +101,7 @@ export default function LighthouseTab({ auditId, onOpenReport }) {
               <TableBody>
                 {runs.map((run) => {
                   const runId = run.id || run._id;
-                  const reportHref = `/audit/${encodeURIComponent(auditId)}/lighthouse/${encodeURIComponent(runId)}`;
+                  const reportHref = (demoMode ? "/demo" : "") + `/audit/${encodeURIComponent(auditId)}/lighthouse/${encodeURIComponent(runId)}`;
                   return (
                     <TableRow key={runId} hover>
                       <TableCell>

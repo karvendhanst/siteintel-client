@@ -8,7 +8,7 @@ import AuthPage from './features/auth/AuthPage';
 const BillingPage = lazy(() => import('./features/billing/BillingPage'));
 const WebsiteAnalytics = lazy(() => import('./features/website-analytics/WebsiteAnalytics'));
 const DomainsPage = lazy(() => import('./features/domains/DomainsPage'));
-import OverviewPage from './pages/OverviewPage';
+import HomePage from './pages/HomePage';
 const SiteAuditPage = lazy(() => import('./pages/SiteAuditPage'));
 const SeoReports = lazy(() => import('./pages/SeoReports'));
 
@@ -27,7 +27,7 @@ export default function AccountRoutes() {
   }
 
   if (authRoute) {
-    return <Navigate to={state?.from && /^\/(overview|websites|analytics|audit|seo-reports|billing)(\/|$)/.test(state.from) ? state.from : '/overview'} replace />;
+    return <Navigate to={state?.from && /^\/(home|overview|websites|analytics|audit|seo-reports|billing)([/?]|$)/.test(state.from) ? state.from : '/home'} replace />;
   }
 
   return (
@@ -36,7 +36,8 @@ export default function AccountRoutes() {
         <Suspense fallback={<NdeCommonLoader height="calc(100dvh - 112px)" />}>
         <Routes>
           <Route path="/billing" element={<BillingPage />} />
-          <Route path="/overview" element={<OverviewPage />} />
+          <Route path="/overview" element={<Navigate to="/home" replace />} />
+          <Route path="/home" element={<HomePage />} />
           <Route path="/websites" element={<DomainsPage />} />
           <Route path="/domains" element={<Navigate to="/websites" replace />} />
           <Route path="/analytics" element={<WebsiteAnalytics />} />
@@ -44,7 +45,7 @@ export default function AccountRoutes() {
           <Route path="/audit" element={<SiteAuditPage />} />
           <Route path="/audit/:auditId" element={<SiteAuditPage />} />
           <Route path="/audit/:auditId/lighthouse/:runId" element={<SiteAuditPage />} />
-          <Route path="*" element={<Navigate to="/overview" replace />} />
+          <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
         </Suspense>
       </AppShell>

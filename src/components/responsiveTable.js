@@ -14,12 +14,12 @@ export const responsiveTable = (labels, breakpoint = 'sm') => theme => ({
       overflowWrap: 'anywhere', border: 0, p: 0, gap: 1, textAlign: 'right',
       '& > *': { minWidth: 0, maxWidth: '100%' },
       '&:first-of-type': { justifyContent: 'flex-start', textAlign: 'left', fontWeight: 500 },
-      '&:last-of-type': { justifyContent: 'flex-end' },
+      '&:last-of-type': { justifyContent: labels.at(-1) ? 'space-between' : 'flex-end' },
       '& .MuiTypography-noWrap': { whiteSpace: 'normal', overflowWrap: 'anywhere' },
     },
     ...Object.fromEntries(labels.map((label, i) => [
       '& tbody td:nth-of-type(' + (i + 1) + '):not([colspan])::before',
-      label ? { content: JSON.stringify(label), color: 'text.secondary', typography: 'caption', flexShrink: 0 } : {},
+      label ? { content: JSON.stringify(label), color: 'text.secondary', typography: 'caption', flexShrink: 0, maxWidth: '44%', textAlign: 'left' } : {},
     ])),
   },
 });

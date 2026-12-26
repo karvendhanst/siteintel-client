@@ -246,7 +246,7 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
                           </IconButton>
                         </Tooltip>
                       )}
-                      <Tooltip title="Delete audit">
+                      {onDelete && <Tooltip title="Delete audit">
                         <IconButton
                           size="small"
                           color="error"
@@ -254,7 +254,7 @@ export default function AuditHistoryList({ audits, loading, onOpen, onCancel, on
                         >
                           <DeleteOutlinedIcon fontSize="small" />
                         </IconButton>
-                      </Tooltip>
+                      </Tooltip>}
                     </Stack>
                   </TableCell>
                 </TableRow>

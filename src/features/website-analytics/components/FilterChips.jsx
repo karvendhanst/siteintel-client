@@ -21,7 +21,7 @@ const FilterChip = ({ filter, onRemove }) => (
       borderRadius: 1,
       bgcolor: 'action.hover',
       minWidth: 0,
-      maxWidth: 360,
+      maxWidth: 'min(360px, calc(100vw - 64px))',
       flexShrink: 0,
     }}
   >
@@ -55,9 +55,9 @@ const FilterChips = () => {
       sx={{
         position: 'fixed',
         left: '50%',
-        bottom: { xs: 16, md: 24 },
+        bottom: 'calc(var(--dock-height, 0px) + 12px)',
         transform: 'translateX(-50%)',
-        zIndex: theme => theme.zIndex.snackbar,
+        zIndex: theme => theme.zIndex.drawer - 1,
         maxWidth: 'calc(100vw - 32px)',
       }}
     >

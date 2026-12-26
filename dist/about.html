@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/assets/siteintel-mark-C_Bc6FbH.svg" />
+    <style>
+      #startup { position: fixed; inset: 0; display: grid; place-items: center; background: #151a23; }
+      .analytics-loader { display: flex; align-items: center; justify-content: center; width: 18px; height: 16px; gap: 3px; color: #6484c7; }
+      .analytics-loader > span { width: 3px; height: 10px; background: currentColor; border-radius: 1px; }
+      .analytics-loader > span:nth-child(2) { height: 16px; animation-delay: 120ms; }
+      .analytics-loader > span:nth-child(3) { height: 12px; animation-delay: 240ms; }
+      @media (prefers-reduced-motion: no-preference) {
+        .analytics-loader > span { animation: analyticsPulse 900ms ease-in-out infinite; }
+      }
+      @keyframes analyticsPulse {
+        0%, 100% { transform: scaleY(.5); opacity: .5; }
+        50% { transform: scaleY(1); opacity: 1; }
+      }
+    </style>
+    <meta name="description" content="SiteIntel brings visitor analytics, technical checks and Google search data together for each website."><meta property="og:title" content="About SiteIntel | SiteIntel"><meta property="og:description" content="SiteIntel brings visitor analytics, technical checks and Google search data together for each website."><meta property="og:type" content="website"><meta property="og:url" content="/about"><meta property="og:image" content="/share.svg"><link rel="canonical" href="/about"><script data-site type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"About SiteIntel","url":"/about"}</script>
+    <title>About SiteIntel | SiteIntel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-D_p5Qcd_.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/ui-ZuSEqVq2.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-C0QoTtJ1.css">
+  </head>
+  <body>
+    <div id="root"><main><h1>About SiteIntel</h1><p>SiteIntel brings visitor analytics, technical checks and Google search data together for each website.</p><h2>One website at a time</h2><p>Independent owners can start with a single site. Freelancers and agencies can switch between verified domains and choose products separately for each client.</p><h2>From discovery to action</h2><p>A search specialist can identify a page losing clicks, a developer can investigate loading delays and a store owner can check whether visitors reach checkout.</p></main>
+      <div id="startup" role="status" aria-label="Loading SiteIntel">
+        <span class="analytics-loader" aria-hidden="true"><span></span><span></span><span></span></span>
+      </div>
+    </div>
+    <script>
+      try {
+        if (localStorage.getItem('siteintel_color_mode') === 'light') {
+          document.getElementById('startup').style.background = '#f8fafc';
+        }
+      } catch {}
+    </script>
+  </body>
+</html>

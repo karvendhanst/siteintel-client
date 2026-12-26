@@ -1,3 +1,4 @@
+import {demoMode} from '../../demoMode';
 import { Box, LinearProgress, Stack, Tooltip, Typography } from '@mui/material';
 import ReactCountryFlag from 'react-country-flag';
 
@@ -63,7 +64,7 @@ const WorldMap = ({
             >
               <Stack direction="row" alignItems="center" justifyContent="space-between" mb={0.5}>
                 <Stack direction="row" alignItems="center" spacing={1}>
-                  <ReactCountryFlag countryCode={code} svg style={{ width: 18, height: 14 }} />
+                  <ReactCountryFlag countryCode={code} svg={!demoMode} style={{ width: 18, height: 14 }} />
                   <Typography variant="body2" fontWeight={isSelected ? 500 : 400}>
                     {name}
                   </Typography>

@@ -1,3 +1,4 @@
+import { demoMode } from '../../../demoMode';
 import { useCallback, useEffect, useMemo } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
@@ -162,7 +163,7 @@ export const useWebRealtime = () => {
       (await webAnalyticsApi.realtime({ domainId, timezone: browserTimezone() }, signal)).data,
     enabled: Boolean(domainId),
     staleTime: Infinity,
-    refetchInterval: REALTIME_FALLBACK_MS,
+    refetchInterval: demoMode ? 12000 : REALTIME_FALLBACK_MS,
     refetchOnWindowFocus: false,
   });
   return query;
@@ -175,7 +176,7 @@ export const useWebLiveUpdates = domainId => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (!domainId) return undefined;
+    if (demoMode || !domainId) return undefined;
     const socket = getAnalyticsSocket();
     const subscribe = () => socket.emit('web:subscribe', { domainId });
 

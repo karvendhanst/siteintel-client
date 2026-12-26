@@ -1,3 +1,4 @@
+import { demoMode } from '../../demoMode';
 import SetupState from '../../components/SetupState';
 import { useQuery } from '@tanstack/react-query';
 import { createAnalyticsClient } from '../../services/analyticsHttp';
@@ -137,6 +138,9 @@ const TrafficPanels = ({ csvExport }) => {
         <AiReferralsCard onExpand={setDetails} />
       </TwoColumns>
       <ActivityCard />
+      {!demoMode && <Typography variant="caption" component="p" sx={{mt:1.5,color:'text.secondary'}}>
+        Approximate IP locations by <a style={{color:'inherit'}} href="https://db-ip.com/" target="_blank" rel="noopener noreferrer">DB-IP</a> (City Lite).
+      </Typography>}
       <DetailsDialog csvExport={csvExport}
         dimension={details}
         onClose={() => setDetails(null)}
@@ -146,7 +150,7 @@ const TrafficPanels = ({ csvExport }) => {
   );
 };
 
-const Dashboard = ({ dashboard, csvExport = true }) => {
+export const Dashboard = ({ csvExport = true }) => {
   const { selectedWebsite } = useWebsites();
   const domainId = useWebAnalyticsStore(state => state.domainId);
   const setDomainId = useWebAnalyticsStore(state => state.setDomainId);
@@ -159,7 +163,7 @@ const Dashboard = ({ dashboard, csvExport = true }) => {
   if (!ready) return null;
   return (
     <Box key={domainId} sx={{ pb: filters.length ? 12 : 2 }}>
-      <WebHeader title={dashboard?.title || dashboard?.label || 'Analytics'} host={selectedWebsite.host} />
+      <WebHeader host={selectedWebsite.host} />
       <DashboardBody csvExport={csvExport} />
     </Box>
   );

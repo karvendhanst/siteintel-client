@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { domainsApi } from '../services/domainsApi';
 
-const WebsiteContext = createContext(null);
+export const WebsiteContext = createContext(null);
 
 export const WebsiteProvider = ({ children }) => {
   const { data, isError, isLoading, refetch } = useQuery({

@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from 'react';
-import { Box, IconButton, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, Menu, MenuItem, Stack, Tooltip } from '@mui/material';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { useShallow } from 'zustand/react/shallow';
 import AnalyticsDateRangePicker from '../../../components/date-range/AnalyticsDateRangePicker';
@@ -7,7 +7,7 @@ import useWebAnalyticsStore from '../store/useWebAnalyticsStore';
 import EventsDrawer from '../events/EventsDrawer';
 import { useAnalyticsPermission } from '../../../permissions/analyticsPermissions';
 
-const WebHeader = ({ title, host }) => {
+const WebHeader = ({ host }) => {
   const [settingsAnchorEl, setSettingsAnchorEl] = useState(null);
   const closeMenuTimeout = useRef(null);
   const { dateRange, setDateRange, openEventsDrawer } = useWebAnalyticsStore(
@@ -40,19 +40,11 @@ const WebHeader = ({ title, host }) => {
     <Stack
       component="header"
       direction={{ xs: 'column', md: 'row' }}
-      justifyContent="space-between"
+      justifyContent="flex-end"
       alignItems={{ xs: 'stretch', md: 'center' }}
       spacing={2}
       sx={{ mb: 2 }}
     >
-      <Box minWidth={0}>
-        <Typography variant="body1" fontWeight={500} component="h1">
-          {title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-          Visitors, traffic sources and engagement
-        </Typography>
-      </Box>
 
       <Stack
         direction="row"
@@ -64,13 +56,7 @@ const WebHeader = ({ title, host }) => {
       >
         <AnalyticsDateRangePicker
           key={JSON.stringify(dateRange)}
-          value={dateRange.preset}
-          startDate={dateRange.startDate}
-          endDate={dateRange.endDate}
-          isCompare={dateRange.isCompare}
-          compareMode={dateRange.compareMode}
-          compareStartDate={dateRange.compareStartDate}
-          compareEndDate={dateRange.compareEndDate}
+          value={dateRange}
           onChange={setDateRange}
         />
         {canManageEvents && (

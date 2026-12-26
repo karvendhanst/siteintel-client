@@ -1,3 +1,4 @@
+import './mobile.css';
 import SetupState from '../components/SetupState';
 import Receipt from '@mui/icons-material/ReceiptLongOutlined';
 import { useEffect, useState } from 'react';
@@ -18,7 +19,7 @@ import { useAuth } from '../features/auth/AuthContext';
 import { useWebsites } from '../contexts/WebsiteContext';
 
 const links = [
-  ['/overview', 'Overview', Dashboard, 'Review website setup, recent audits and the next steps for your sites.'],
+  ['/home', 'Home', Dashboard, 'Traffic, site health and search performance for your selected website.'],
   ['/websites', 'Domain Registration', Language, 'Add websites, verify ownership and manage tracking scripts.'],
   ['/analytics', 'Analytics', Chart, 'Track visitors, traffic sources and conversions for your website.'],
   ['/audit', 'Site Audit', Audit, 'Find broken links, technical SEO issues and opportunities to improve page speed.'],
@@ -42,19 +43,19 @@ function SectionHeader({ path }) {
   );
 }
 
-export function AppShell({ children }) {
-  const { user, logout } = useAuth();
+export function AppShell({ children, demo = false }) {
+  const { user, logout } = useAuth(demo);
   const { pathname } = useLocation();
   const { websites, verified, selectedWebsite, selectWebsite, loadingWebsites, websiteError, refreshWebsites } = useWebsites();
   const path = pathname.toLowerCase().replace(/\/+$/, '');
-  const needsDomain = ['/analytics', '/audit', '/seo-reports'].includes(path);
+  const needsDomain = ['/home', '/analytics', '/audit', '/seo-reports'].includes(path);
   const desktop = useMediaQuery(theme => theme.breakpoints.up('lg'));
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
   useEffect(() => { setMenuOpen(false); }, [desktop, pathname]);
 
   const brand = (
-    <Box component={NavLink} to="/overview" onClick={closeMenu} aria-label="SiteIntel overview"
+    <Box component={NavLink} to="/home" onClick={closeMenu} aria-label="SiteIntel home"
       sx={{ display: 'flex', minWidth: 0, px: 1, py: { lg: 1 } }}>
       <SiteIntelBrand />
     </Box>
@@ -72,7 +73,7 @@ export function AppShell({ children }) {
       </Stack>
         <Stack component="nav" aria-label="Main" id="main-navigation"
           sx={{ gap: .5, flexShrink: 0 }}>
-          {links.map(([path, title, Icon]) => (
+          {links.filter(([path]) => !demo || !["/billing","/websites"].includes(path)).map(([path, title, Icon]) => (
             <Button component={NavLink} key={path} onClick={closeMenu} to={path} startIcon={<Icon />}
               sx={{ justifyContent: 'start', whiteSpace: 'nowrap', flexShrink: 0, color: 'text.secondary',
                 minHeight: { xs: 46, lg: 40 }, py: 1, px: 1.5, '&.active': { bgcolor: 'action.selected', color: 'primary.main' },
@@ -82,14 +83,14 @@ export function AppShell({ children }) {
           ))}
         </Stack>
         <Box sx={{ mt: 'auto', minWidth: 0 }}>
-          <Typography variant="subtitle2" noWrap title={user.email} sx={{ px: 1 }}>{user.email}</Typography>
-          <Button size="small" onClick={logout}>Sign out</Button>
+          {demo ? <Button href="/">Exit demo</Button> : <><Typography variant="subtitle2" noWrap title={user.email} sx={{ px: 1 }}>{user.email}</Typography>
+          <Button size="small" onClick={logout}>Sign out</Button></>}
         </Box>
     </Stack>
   );
 
   return (
-    <Box sx={{ display: { lg: 'grid' }, gridTemplateColumns: '242px minmax(0,1fr)' }}>
+    <Box className="si-workspace" sx={{ display: { lg: 'grid' }, gridTemplateColumns: '242px minmax(0,1fr)' }}>
       {desktop ? sidebar : (
         <>
           <Stack component="header" direction="row" alignItems="center" sx={{
@@ -104,17 +105,22 @@ export function AppShell({ children }) {
             <Box sx={{ flex: 1 }} />
             <ModeToggle />
           </Stack>
+          <Box component="nav" className="si-dock" aria-label="Quick navigation" sx={{bgcolor:'background.paper',borderColor:'divider',color:'text.secondary','& .active':{color:'primary.main',bgcolor:'action.selected'}}}>
+            {links.filter(([url])=>!['/websites','/billing'].includes(url)).map(([url,label,Icon])=>
+              <NavLink to={url} key={url} onClick={()=>window.scrollTo(0,0)}><Icon fontSize="small"/>{label}</NavLink>)}
+          </Box>
           <Drawer open={menuOpen} onClose={closeMenu} PaperProps={{ sx: { width: 288, maxWidth: '90vw' } }}>
             {sidebar}
           </Drawer>
         </>
       )}
       <Box component="main" sx={{ minWidth: 0, width: '100%', maxWidth: 1480, mx: 'auto', p: { xs: 1.5, sm: 2.5, md: 3, lg: 4 } }}>
+        {demo && <Box className="si-demo-strip" sx={{position:'sticky',top:{xs:60,lg:0},zIndex:5,bgcolor:'background.paper',px:2,mb:2,borderBottom:1,borderColor:'divider',fontSize:13}}>Live Demo <Button href="/register">Get started</Button></Box>}
         <SectionHeader path={path} />
         {!needsDomain ? children : loadingWebsites ? <NdeCommonLoader height="calc(100dvh - 112px)" /> : websiteError ? (
           <Button onClick={() => refreshWebsites()}>Retry loading domains</Button>
         ) : !selectedWebsite ? (
-          <SetupState kind={pathname.startsWith('/seo')?'seo':pathname.startsWith('/audit')?'audit':'analytics'} pending={websites[0]?.host}/>
+          <SetupState kind={path==='/home'?'overview':pathname.startsWith('/seo')?'seo':pathname.startsWith('/audit')?'audit':'analytics'} pending={websites[0]?.host}/>
         ) : (
           <>
             {verified.length === 1 ? (

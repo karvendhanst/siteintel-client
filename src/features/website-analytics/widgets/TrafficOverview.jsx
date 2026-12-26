@@ -27,7 +27,7 @@ import useWebAnalyticsStore from '../store/useWebAnalyticsStore';
 
 
 
-const tileSx = { px: { xs: 1, sm: 2 }, py: 1.5, minWidth: 0, borderRadius: 1 };
+const tileSx = { px: 1, py: 1.5, minWidth: 0, borderRadius: 1 };
 
 const LiveTile = () => {
   const { data, isLoading } = useWebRealtime();
@@ -35,7 +35,7 @@ const LiveTile = () => {
     <Tooltip title="Visitors with your website open right now" placement="top-start">
       <Box sx={{ ...tileSx, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
         <Typography variant="body2" color="text.secondary" fontWeight={500}>
-          Users right now
+          Online now
         </Typography>
         <Typography
           variant="body1"
@@ -65,7 +65,7 @@ const MetricTab = ({ metric, selected, onSelect, hint }) => {
           flexDirection: 'column',
           alignItems: 'flex-start',
           textAlign: 'left',
-          px: { xs: 1, sm: 2 },
+          px: 1,
           py: 1.5,
           minWidth: 0,
           width: '100%',
@@ -75,7 +75,7 @@ const MetricTab = ({ metric, selected, onSelect, hint }) => {
         })}
       >
         <Typography variant="body2" color="text.secondary" fontWeight={500} maxWidth="100%">
-          {definition.label}
+          {definition.shortLabel || definition.label}
         </Typography>
         <Typography
           variant="body1"
@@ -254,11 +254,12 @@ const TrafficOverview = () => {
           mb: 2,
           display: 'grid',
           gap: 0.5,
+          '& .MuiTypography-body2': { whiteSpace: 'nowrap', fontSize: { xs: 11, sm: 12 } },
           gridTemplateColumns: {
             xs: 'repeat(2, minmax(0, 1fr))',
             sm: 'repeat(4, minmax(0, 1fr))',
-            lg: 'repeat(' + (metrics.length + 1) + ', minmax(0, 1fr))',
           },
+          '@media (min-width:1300px)': {gridTemplateColumns: 'repeat(' + (metrics.length + 1) + ', minmax(0, 1fr))'},
           alignItems: 'start',
         }}
       >

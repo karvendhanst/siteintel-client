@@ -1,3 +1,4 @@
+import {demoMode} from '../../../demoMode';
 import { memo } from 'react';
 import { Box, Stack, Tooltip, Typography, useTheme } from '@mui/material';
 import ReactCountryFlag from 'react-country-flag';
@@ -97,7 +98,7 @@ const matchIcon = (icons, value, Fallback) => {
 export const CountryFlag = ({ code, size = 16 }) =>
   code ? (
     <ReactCountryFlag
-      svg
+      svg={!demoMode}
       countryCode={code}
       aria-hidden
       style={{ width: size, height: size * 0.75, borderRadius: '4px', flexShrink: 0, filter: 'none' }}

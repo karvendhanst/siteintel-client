@@ -1,3 +1,4 @@
+import { demoMode } from '../../../demoMode';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -29,7 +30,7 @@ const useWebAnalyticsStore = create(
       setChartMetric: chartMetric => set({ chartMetric }),
     }),
     {
-      name: 'nde-web-analytics',
+      name: demoMode ? 'sample-analytics' : 'nde-web-analytics',
       partialize: state => ({
         domainId: state.domainId,
         dateRange: state.dateRange,

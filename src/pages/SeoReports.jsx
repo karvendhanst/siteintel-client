@@ -1,3 +1,5 @@
+import {responsiveTable} from '../components/responsiveTable';
+import {searchReport} from '../features/demo/search';
 ﻿import { createContext, useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Box, Button, LinearProgress, MenuItem, Paper, Stack, Tab, Tabs, Table,
@@ -27,6 +29,7 @@ function useReport(body, enabled = true) {
     retry: false, staleTime: 60000, gcTime: 300000,
     queryFn: () => api.post('/reports', {...body,domainId}, quiet) });
   if (!snapshot) return query;
+  if(snapshot.demo) return {data:enabled?searchReport(body,snapshot.dates):null,refetch:()=>{}};
   return {data:body.offset ? [] : snapshot.rows[body.dimension] || []};
 }
 
@@ -39,7 +42,7 @@ function Status({ query }) {
 function Results({ columns, rows }) {
   if (!rows.length) return <Box p={3}>No data returned by Google for this report.</Box>;
   return <TableContainer sx={{ maxHeight: 480 }}>
-    <Table stickyHeader size="small">
+    <Table stickyHeader size="small" sx={responsiveTable(columns.map((c,i)=>i && String(c).length<20?c:""))}>
       <TableHead><TableRow>{columns.map((name, i) =>
         <TableCell key={name} align={i ? 'right' : 'left'} sx={{ whiteSpace: 'nowrap' }}>{name}</TableCell>)}</TableRow></TableHead>
       <TableBody>{rows.map((values, index) => <TableRow hover key={index}>
@@ -56,7 +59,7 @@ function Breakdown({ filters, dimensions, keys }) {
   const report = useReport({ ...filters, dimension, offset });
   const rows = report.data;
   return <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
-    <Tabs variant="scrollable" scrollButtons="auto" value={dimension}
+    <Tabs allowScrollButtonsMobile variant="scrollable" scrollButtons="auto" value={dimension}
       onChange={(_, value) => { select(value); setOffset(0); }}>
       {dimensions.map(d => <Tab key={d} value={d} label={labels[d]} />)}
     </Tabs>
@@ -89,7 +92,7 @@ function Performance({ site }) {
   const series = days.data || [];
   const max = Math.max(0.00001, ...series.map(d => d[metric] || 0));
   return <>
-    {snapshot ? <Typography variant="body2" color="text.secondary">Web search from {startDate} to {endDate} (Pacific time). This trial uses one saved report.</Typography> :
+    {snapshot && !snapshot.demo ? <Typography variant="body2" color="text.secondary">Web search from {startDate} to {endDate} (Pacific time). This trial uses one saved report.</Typography> :
     <Stack {...row}>
       <TextField select size="small" label="Search type" value={type} sx={{ minWidth: 160 }}
         onChange={e => { setType(e.target.value); choose('clicks'); }}>
@@ -116,7 +119,7 @@ function Performance({ site }) {
           <Stack direction="row" alignItems="end" height={150} gap="1px" role="img" aria-label={metrics[metric] + ' by day'}>
             {series.map(d => <Box key={d.keys[0]} title={d.keys[0] + ' · ' + format(d[metric], metric)}
               sx={{ flex: 1, height: ((d[metric] || 0) / max * 100) + '%', bgcolor: 'primary.main',
-                borderRadius: '3px 3px 0 0', '&:hover': { opacity: 0.7 } }} />)}
+                borderRadius: 1, '&:hover': { opacity: 0.7 } }} />)}
           </Stack>
           <Stack {...row} justifyContent="space-between" color="text.secondary" typography="caption" mt={1}>
             <span>{series[0].keys[0]}</span><span>{series.at(-1).keys[0]}</span>
@@ -139,6 +142,7 @@ function Sitemaps({ site }) {
 }
 
 function Inspection({ site }) {
+  const demo=useContext(Snapshot)?.demo;
   const [inspectionUrl, inspect] = useState('');
   const report = useReport({ kind: 'inspect', site, inspectionUrl }, Boolean(inspectionUrl));
   const result = report.data?.indexStatusResult;
@@ -149,7 +153,7 @@ function Inspection({ site }) {
       if (url === inspectionUrl) report.refetch();
       else inspect(url);
     }}>
-      <TextField required type="url" name="url" label="URL in this property" size="small" sx={{ flex: 1, minWidth: 220 }} />
+      <TextField required defaultValue={demo?site+"products/mug":undefined} type="url" name="url" label="URL in this property" size="small" sx={{ flex: 1, minWidth: 220 }} />
       <Button variant="contained" type="submit" disabled={report.isFetching}>Inspect URL</Button>
     </Stack>
     <Status query={report} />
@@ -162,6 +166,7 @@ function Inspection({ site }) {
 }
 
 function Reports({access}) {
+  const demo=useContext(Snapshot)?.demo;
   const {selectedDomainId:domainId} = useWebsites();
   const cache = useQueryClient();
   const [loading,setLoading] = useState(false);
@@ -194,8 +199,8 @@ function Reports({access}) {
           value={site} onChange={e => select(e.target.value)}>
           {sites.data.map(url => <MenuItem key={url} value={url}>{url}</MenuItem>)}
         </TextField>
-        <Button href={'https://search.google.com/search-console?resource_id=' + encodeURIComponent(site)}
-          target="_blank" rel="noopener noreferrer">Open Search Console ↗</Button>
+        {!demo && <Button href={'https://search.google.com/search-console?resource_id=' + encodeURIComponent(site)}
+          target="_blank" rel="noopener noreferrer">Open Search Console ↗</Button>}
       </Stack>
       {!access.active ? <Paper variant="outlined" sx={{p:3}}>
         <Stack spacing={2} alignItems="flex-start">
@@ -207,7 +212,7 @@ function Reports({access}) {
           </Button> : <Button component={Link} to="/billing">Verify email to continue</Button>}
         </Stack>
       </Paper> : <>
-      <Tabs variant="scrollable" value={tab} onChange={(_, t) => change(t)}>
+      <Tabs allowScrollButtonsMobile variant="scrollable" value={tab} onChange={(_, t) => change(t)}>
         <Tab label="Performance" /><Tab label="Sitemaps" /><Tab label="URL inspection" />
       </Tabs>
       {tab === 0 ? <Performance site={site} /> : tab === 1 ? <Sitemaps site={site} /> : <Inspection key={site} site={site} />}
@@ -265,4 +270,14 @@ function WebsiteReports({domainId}) {
         !access.isError && <Reports access={access.data}/>}
     </> : linked === false && <SetupState kind="google" action="Connect with Google" disabled={busy} onAction={()=>manage(false)}/>}
   </Stack>;
+}
+
+export function SampleSearch() {
+  const dates=Array.from({length:28},(_,i)=>dateAgo(30-i));
+  return <Snapshot.Provider value={{demo:true,dates,startDate:dates[0],endDate:dates.at(-1)}}>
+    <Stack spacing={2}>
+      <Alert severity="info">The current trial includes a saved web performance report only.</Alert>
+      <Reports access={{active:true}}/>
+    </Stack>
+  </Snapshot.Provider>;
 }

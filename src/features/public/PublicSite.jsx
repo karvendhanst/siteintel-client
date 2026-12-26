@@ -1,148 +1,89 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Avatar, Box, Button, Divider, Menu, MenuItem, Stack, Typography } from '@mui/material';
-import { useAuth } from '../auth/AuthContext';
+import {Explorer, Journey, Reader} from './Explore';
+﻿import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Box, Button, Menu, MenuItem, Stack, Typography } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
 import SiteIntelBrand from '../../components/SiteIntelBrand';
 import { ModeToggle } from '../../theme/Appearance';
+import { useAuth } from '../auth/AuthContext';
+import { pages, products } from './content';
 import Pricing from './Pricing';
 import ReportPreview from './ReportPreview';
-import NdeCommonLoader from '../../loader/NdeCommonLoader';
 import './public.css';
 
-const DemoPage = lazy(() => import('../demo/DemoPage'));
-
-const steps = [
-  ['Verify your domain', 'Register your website and verify ownership using DNS, a meta tag or a verification file.'],
-  ['Measure traffic', 'Install the tracking script to see how visitors find your site and which pages lead to conversions.'],
-  ['Prioritize fixes', 'Run an audit, review critical issues and use mobile and desktop Lighthouse reports to guide your changes.'],
+const resources=['/docs','/blog','/about','/contact'];
+const productPaths=products.map(p=>p.path);
+const questions=[
+  ['Can I explore without signing up?','Yes. Open the live demo to explore store.example. Trials use your own verified website and have separate limits.'],
+  ['Which product should I start with?','Use Analytics to measure visits and conversions, Site Audit to inspect technical issues, and SEO Reports to understand Google searches.'],
+  ['Can I buy a single product?','Analytics and Site Audit are sold individually. All Access combines Analytics, Site Audit and SEO Reports for one verified website when bundle checkout is available.'],
+  ['How many websites can I add?','You can register multiple websites up to your account limit. Switch websites in the dashboard to manage access separately.'],
+  ['What happens when access expires?','Analytics collection pauses at the event limit. Renew manually in Billing & Usage to continue access. Check the displayed start date before confirming. Unused All Access audit credits expire with the plan.'],
+  ['Can I upgrade or turn off renewal?','There are no automatic charges or tier upgrades. Review your next purchase and remaining allowance in Billing & Usage.'],
+  ['Where can I get help?',<>Read the <Link to="/docs">setup guide</Link> or visit <Link to="/contact">support</Link>.</>]
 ];
-const questions = [
-  ['Can I try SiteIntel without an account?', 'Yes. Open the demo to explore sample analytics, audit findings and Lighthouse results. You only need an account to connect your own website.'],
-  ['Do I need to install a script for a site audit?', 'No. After verifying ownership, you can run a site audit. The tracking script is only needed to collect visitor analytics.'],
-  ['Will my access renew automatically?', 'No. Renew manually whenever you need access.'],
-];
-const titles = { home: 'Website analytics and audits', pricing: 'Pricing', demo: 'Sample reports' };
-
-function AccountMenu() {
-  const { user, loading, logout } = useAuth();
-  const [anchor, setAnchor] = useState(null);
-  const close = () => setAnchor(null);
-  if (loading) return <Box aria-hidden sx={{ width: 72, height: 36 }} />;
-  if (!user) return <Button component={Link} to="/sign-in" variant="outlined">Sign in</Button>;
-
-  const label = user.name || user.email;
-  return (
-    <>
-      <Button
-        aria-label={`Account menu for ${label}`}
-        aria-haspopup="menu"
-        aria-expanded={Boolean(anchor)}
-        aria-controls={anchor ? 'account-menu' : undefined}
-        onClick={event => setAnchor(event.currentTarget)}
-        sx={{ gap: 1, minWidth: 36, px: { xs: 0.5, md: 1 }, color: 'text.primary' }}
-      >
-        <Avatar sx={{ width: 30, height: 30, bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: 14 }}>
-          {label.charAt(0).toUpperCase()}
-        </Avatar>
-        <Typography variant="body2" noWrap sx={{ maxWidth: 128, display: { xs: 'none', md: 'block' } }}>
-          {label}
-        </Typography>
-      </Button>
-      <Menu id="account-menu" anchorEl={anchor} open={Boolean(anchor)} onClose={close}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
-        <Box sx={{ px: 2, py: 1, minWidth: 210, maxWidth: 'min(290px, 85vw)', overflowWrap: 'anywhere' }}>
-          {user.name && <Typography variant="body2" fontWeight={500}>{user.name}</Typography>}
-          <Typography variant="caption" color="text.secondary">{user.email}</Typography>
-        </Box>
-        <Divider />
-        <MenuItem component={Link} to="/overview" onClick={close}>Dashboard</MenuItem>
-        <MenuItem component={Link} to="/billing" onClick={close}>Billing &amp; Usage</MenuItem>
-        <Divider />
-        <MenuItem onClick={() => { close(); logout().catch(() => {}); }}>Sign out</MenuItem>
-      </Menu>
-    </>
-  );
+function Dropdown({label,paths}){
+  const [anchor,set]=useState(null);
+  useEffect(()=>{
+    if(!anchor) return;
+    const dismiss=()=>set(null);
+    window.addEventListener('scroll',dismiss,{passive:true});
+    window.addEventListener('resize',dismiss);
+    return ()=>{
+      window.removeEventListener('scroll',dismiss);
+      window.removeEventListener('resize',dismiss);
+    };
+  },[anchor]);
+  return <><Button color="inherit" aria-label={label} aria-haspopup="menu" aria-expanded={!!anchor}
+    onClick={e=>set(e.currentTarget)}>{label==='Menu'?<MenuIcon/>:label+' ▾'}</Button>
+    <Menu disableScrollLock anchorEl={anchor} open={!!anchor} onClose={()=>set(null)}>
+      {paths.map(path=><MenuItem key={path} component={Link} to={path} reloadDocument={path==='/demo'} onClick={()=>set(null)}>
+        {pages[path]?.[0]||({'/demo':'Live demo','/sign-in':'Sign in'})[path]}
+      </MenuItem>)}
+    </Menu></>;
 }
-
-function Hero() {
-  const { user, loading } = useAuth();
-  return (
+function Showcase({product,user}){
+  const [index,select]=useState(Math.max(0,products.indexOf(product)));
+  const active=products[index];
+  return <>
     <section className="si-hero">
       <div className="si-copy">
-        <Typography component="h1">
-          <>See where visits start.<Box component="span" color="primary.main" display="block">Find what slows them down.</Box></>
-        </Typography>
-        <Typography component="p" color="text.secondary">
-          Track traffic and conversions, find broken pages and check website speed with Lighthouse. Verify your domain once to use all three tools.
-        </Typography>
+        <Typography component="span" color="primary" className="eyebrow">{product?.name||'Website intelligence'}</Typography>
+        <h1>{product?.headline||<>Your website.<br/><span style={{color:"var(--accent)"}}>Fully understood.</span></>}</h1>
+        <Typography color="text.secondary">{pages[product?.path||'/'][1]}</Typography>
         <Stack direction="row" gap={1.5} flexWrap="wrap">
-          {!loading && <Button component={Link} variant="contained" to={user ? '/overview' : '/register'}>
-            {user ? 'Open dashboard' : 'Create account'}
-          </Button>}
-          <Button component={Link} variant="outlined" to="/demo">
-            Explore demo
-          </Button>
+          <Button variant="contained" component={Link} to={user?'/home':'/register'}>{user?'Dashboard':'Get started'}</Button>
+          <Button variant="outlined" href={'/demo/'+active.demo}>Explore live demo ↗</Button>
         </Stack>
-        {!loading && !user && <Typography variant="caption" display="block" mt={2}>No signup needed for sample reports.</Typography>}
       </div>
-      <ReportPreview />
+      <div className="scene"><ReportPreview index={index} setIndex={select}/>
+      </div>
     </section>
-  );
+    <Explorer index={index} select={select} product={product}/>
+    <Journey/>
+    <Pricing code={product?.code}/>
+    <section className="si-section si-faq"><h2 className="si-heading">Frequently asked questions</h2>
+      {[...(product?[product.faq]:products.map(p=>p.faq)),...questions].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+    <section className="si-section si-final"><h2 className="si-heading">See what’s happening on your site.</h2>
+      <Button component={Link} to={user?'/websites':'/register'} variant="contained">Get started</Button></section>
+  </>;
 }
-
-export default function PublicSite({ page }) {
-  useEffect(() => {
-    document.title = titles[page] + ' | SiteIntel';
-    window.scrollTo(0, 0);
-    return () => { document.title = 'SiteIntel | Website analytics and audits'; };
-  }, [page]);
-  return (
-    <Box className="si-public" sx={{ '--line': theme => theme.palette.divider }}>
-      <header>
-        <Link to="/" aria-label="SiteIntel home"><SiteIntelBrand /></Link>
-        <nav aria-label="Public navigation">
-          <NavLink to="/" end>Product</NavLink>
-          <NavLink to="/demo">Demo</NavLink>
-          <NavLink to="/pricing">Pricing</NavLink>
-        </nav>
-        <Stack direction="row" alignItems="center" gap={1}>
-          <ModeToggle />
-          <AccountMenu />
-        </Stack>
-      </header>
-      <main key={page}>
-        {page === 'home' && <Hero />}
-        {page === 'demo' && <Suspense fallback={<NdeCommonLoader />}><DemoPage /></Suspense>}
-        {page === 'home' && (
-          <section className="si-section">
-            <Typography component="h2" className="si-heading">From setup to your first report</Typography>
-            <div className="si-steps">
-              {steps.map(([name, text], i) => <div key={name}>
-                <Typography color="primary" variant="caption">0{i + 1}</Typography>
-                <Typography component="h3" my={1} fontWeight={500}>{name}</Typography>
-                <Typography variant="body2">{text}</Typography>
-              </div>)}
-            </div>
-          </section>
-        )}
-        {page !== 'demo' && <Pricing full={page === 'pricing'} />}
-        {page !== 'demo' && (
-          <section className="si-section">
-            <Typography component="h2" className="si-heading">Common questions</Typography>
-            {questions.map(([question, answer]) => (
-              <details key={question}>
-                <summary>{question}</summary>
-                <Typography variant="body2" maxWidth={680} mb={2}>{answer}</Typography>
-              </details>
-            ))}
-          </section>
-        )}
-      </main>
-      <footer>
-        <Typography variant="body2">SiteIntel</Typography>
-        <Button component={Link} to="/overview">Open dashboard</Button>
-      </footer>
-    </Box>
-  );
+export default function PublicSite({path}){
+  const {user}=useAuth();
+  const product=products.find(p=>p.path===path);
+  return <Box className="si-public" sx={t=>({'--surface':t.palette.background.default,'--line':t.palette.divider,'--accent':t.palette.primary.main,'--on-accent':t.palette.primary.contrastText,'--paper':t.palette.background.paper,'--positive':t.palette.success.main})}>
+    <header><Link to="/" aria-label="SiteIntel home"><SiteIntelBrand/></Link>
+      <nav><Dropdown label="Products" paths={productPaths}/><Link to="/pricing">Pricing</Link><a href="/demo">Live demo</a><Dropdown label="Resources" paths={resources}/></nav>
+      <Stack direction="row" alignItems="center" gap={1}><ModeToggle/>
+        {!user&&<Button className="signin" component={Link} to="/sign-in">Sign in</Button>}
+        <Button variant="contained" component={Link} to={user?'/home':'/register'}>{user?'Dashboard':'Get started'}</Button>
+        <div className="compact"><Dropdown label="Menu" paths={[...productPaths,'/pricing','/demo',...resources,'/sign-in']}/></div>
+      </Stack>
+    </header>
+    <main>{path==='/'||product?<Showcase key={path} product={product} user={user}/>:path==='/pricing'?<Pricing full/>:
+      <Reader key={path} path={path}/>}</main>
+    <footer>{Object.entries({Products:productPaths,Resources:['/docs','/blog','/pricing'],Company:['/about','/contact'],Legal:['/privacy','/terms','/refund-policy']}).map(([heading,paths])=>
+      <Stack spacing={1} key={heading}><strong>{heading}</strong>{paths.map(p=><Link key={p} to={p}>{pages[p][0]}</Link>)}</Stack>)}</footer>
+  </Box>;
 }
