@@ -1,3 +1,4 @@
+import {responsiveTable} from './responsiveTable';
 import NdeCommonLoader from '../loader/NdeCommonLoader';
 import {
   Box,
@@ -241,7 +242,7 @@ export const FilterSelect = ({ label, value, onChange, options = [], size = 'sma
 
 export const DataTable = ({ columns = [], rows = [], rowKey, onRowClick, emptyMessage }) => (
   <TableContainer>
-    <Table size="small">
+    <Table size="small" sx={responsiveTable(columns.map((col,i)=>i && typeof col.label==='string'?col.label:''),'md')}>
       <TableHead>
         <TableRow sx={tableHeadRowSx}>
           {columns.map((col) => (

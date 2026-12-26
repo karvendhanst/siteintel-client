@@ -21,7 +21,7 @@ const FilterChip = ({ filter, onRemove }) => (
       borderRadius: 1,
       bgcolor: 'action.hover',
       minWidth: 0,
-      maxWidth: 'min(360px, calc(100vw - 64px))',
+      maxWidth: 'min(360px, 100%)',
       flexShrink: 0,
     }}
   >
@@ -73,7 +73,7 @@ const FilterChips = () => {
           borderRadius: 1,
           border: '1px solid',
           borderColor: 'divider',
-          overflowX: 'auto',
+          flexWrap:'wrap',maxHeight:'32dvh',overflowY:'auto',
         }}
       >
         {filters.map(filter => (

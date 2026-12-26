@@ -34,7 +34,7 @@ export function createSiteIntelTheme(mode) {
   const isDark = mode === 'dark';
   const colors = isDark ? dark : light;
   const contrastText = isDark ? dark.background : light.surface;
-  const body1 = { fontSize: '0.8125rem', lineHeight: 1.5, fontWeight: 400, color: colors.textPrimary };
+  const body1 = { fontSize: '0.78125rem', lineHeight: 1.5, fontWeight: 400, color: colors.textPrimary };
   const body2 = { fontSize: '0.75rem', lineHeight: 1.5, fontWeight: 400, color: colors.textSecondary };
   const title = { ...body1, fontWeight: 500 };
   return createTheme({
@@ -76,7 +76,7 @@ export function createSiteIntelTheme(mode) {
       borderRadius,
     },
     typography: {
-      fontSize: 13,
+      fontSize: 12.5,
       fontFamily: '"Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
       fontWeightBold: 500,
       h1: title,
@@ -95,6 +95,7 @@ export function createSiteIntelTheme(mode) {
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          'b, strong, th': { fontWeight: 500 },
           'button, input, textarea, select, pre, code, kbd, samp, svg text, [data-sonner-toaster]': {
             fontFamily: 'inherit',
           },
@@ -128,6 +129,16 @@ export function createSiteIntelTheme(mode) {
       },
       MuiDialogContent: { styleOverrides: { root: { '@media (max-width:599px)': { padding: 16 } } } },
       MuiDialogActions: { styleOverrides: { root: { flexWrap: 'wrap', rowGap: 6 } } },
+      MuiTabs: { styleOverrides: {
+        root: {
+          '@media (max-width:1199px)': {
+            '& .MuiTabs-flexContainer': {flexWrap:'wrap'},
+            '& .MuiTabs-scrollButtons, & .MuiTabs-indicator': {display:'none'},
+            '& .MuiTab-root': {minWidth:0,maxWidth:'100%',whiteSpace:'normal',overflowWrap:'anywhere'},
+            '& .MuiTab-root.Mui-selected': {boxShadow:'inset 0 -2px currentColor'},
+          }
+        }
+      }},
       MuiTablePagination: { styleOverrides: {
         toolbar: { flexWrap: 'wrap', justifyContent: 'flex-end', padding: 4 },
         actions: { marginLeft: 4 },
@@ -142,7 +153,7 @@ export function createSiteIntelTheme(mode) {
       MuiButton: {
         defaultProps: {
           disableElevation: true,
-          loadingIndicator: createElement(NdeCommonLoader, { height: 18, immediate: true }),
+          loadingIndicator: createElement(NdeCommonLoader, { height: 20, immediate: true }),
         },
         styleOverrides: {
           root: {

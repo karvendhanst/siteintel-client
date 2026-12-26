@@ -105,14 +105,14 @@ export default function SetupState({kind, pending, onAction, action, to='/websit
   return <Stack alignItems="center" justifyContent="center" textAlign="center"
     sx={{minHeight:'clamp(330px, 68dvh, 700px)',py:3,px:1}}>
     <Illustration kind={pending?'verified':kind}/>
-    <Typography component="h2" sx={{mt:1.75,fontSize:'0.875rem',fontWeight:600,lineHeight:1.4,letterSpacing:'-.02em'}}>
+    <Typography component="h2" sx={{mt:1.75,fontSize:'0.8125rem',fontWeight:500,lineHeight:1.4,letterSpacing:'-.02em'}}>
       {title}
     </Typography>
     <Typography variant="body2" color="text.secondary"
-      sx={{mt:.75,mb:2.25,maxWidth:370,fontSize:'.8125rem',lineHeight:1.65,textWrap:'balance',overflowWrap:'anywhere'}}>
+      sx={{mt:.75,mb:2.25,maxWidth:370,fontSize:'.78125rem',lineHeight:1.65,textWrap:'balance',overflowWrap:'anywhere'}}>
       {description}
     </Typography>
-    <Button variant="contained" disabled={disabled} sx={{px:2, fontSize:'.8125rem',borderRadius:1.5}}
+    <Button variant="contained" disabled={disabled} sx={{px:2, fontSize:'.78125rem',borderRadius:1.5}}
       {...(onAction?{onClick:onAction}:{component:Link,to})}>
       {action || (pending?'Verify domain':'Register domain')}
     </Button>

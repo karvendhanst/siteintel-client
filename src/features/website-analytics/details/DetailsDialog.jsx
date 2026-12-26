@@ -1,3 +1,4 @@
+import { responsiveTable } from '../../../components/responsiveTable';
 import { memo, useDeferredValue, useState } from 'react';
 import {
   Box,
@@ -93,6 +94,7 @@ const downloadBlob = (blob, filename) => {
 };
 
 const DetailsTable = ({ csvExport, dimension, onPick }) => {
+  const compact = useMediaQuery(theme=>theme.breakpoints.down('lg'));
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState({ key: 'visitors', order: 'desc' });
   const deferredSearch = useDeferredValue(search.trim());
@@ -154,7 +156,7 @@ const DetailsTable = ({ csvExport, dimension, onPick }) => {
           }}
           inputProps={{ 'aria-label': 'Search rows' }}
         />
-        <Box sx={{ flex: 1 }} />
+        {!compact && <Box sx={{ flex: 1 }} />}
         {csvExport && <Tooltip title="Download CSV">
           <IconButton onClick={exportCsv} aria-label="Download CSV">
             <FileDownloadOutlinedIcon fontSize="small" />
@@ -162,6 +164,15 @@ const DetailsTable = ({ csvExport, dimension, onPick }) => {
         </Tooltip>}
       </Stack>
 
+      {compact && <TextField select size="small" label="Sort by" sx={{mb:1.5}}
+        value={sort.key+':'+sort.order} onChange={event=>{
+          const [key,order]=event.target.value.split(':');
+          setSort({key,order});
+        }}>
+        {metrics.flatMap(key=>['desc','asc'].map(order=>
+          <MenuItem key={key+order} value={key+':'+order}>{WEB_METRICS[key].label} · {order==='asc'?'Lowest first':'Highest first'}</MenuItem>
+        ))}
+      </TextField>}
       <Box sx={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
         {query.isLoading ? (
           <WidgetLoading height="360px" />
@@ -172,10 +183,11 @@ const DetailsTable = ({ csvExport, dimension, onPick }) => {
         ) : (
           <Table
             size="small"
-            stickyHeader
+            stickyHeader={!compact}
+            sx={responsiveTable(["",...metrics.map(key=>WEB_METRICS[key].label)],"lg")}
             aria-label={`${WEB_DIMENSIONS[dimension].label} details`}
           >
-            <TableHead>
+            {!compact && <TableHead>
               <TableRow sx={tableHeadRowSx}>
                 <TableCell>
                   <HeaderLabel>{WEB_DIMENSIONS[dimension].label}</HeaderLabel>
@@ -196,7 +208,7 @@ const DetailsTable = ({ csvExport, dimension, onPick }) => {
                   </TableCell>
                 ))}
               </TableRow>
-            </TableHead>
+            </TableHead>}
             <TableBody>
               {rows.map(row => (
                 <TableRow

@@ -52,7 +52,7 @@ html:has(.si-public) { scrollbar-gutter: stable; scroll-padding-top: 76px; }
   padding: clamp(18px, 4vh, 40px) 0;
 }
 .si-copy h1 {
-  font-size: clamp(31px, 3.4vw, 45px);
+  font-size: clamp(29px, 3.2vw, 42px);
   font-weight: 500;
   letter-spacing: -.052em;
   line-height: 1.13;
@@ -77,7 +77,7 @@ html:has(.si-public) { scrollbar-gutter: stable; scroll-padding-top: 76px; }
 .si-report svg { display: block; }
 .si-section { padding-block: clamp(22px, 3vw, 38px); border-top: 1px solid var(--line); }
 .si-section:first-child { border: 0; }
-.si-public .si-heading { font-size: clamp(22px, 2.5vw, 32px); letter-spacing: -.035em; font-weight: 500; margin-bottom: 12px; }
+.si-public .si-heading { font-size: clamp(21px, 2.35vw, 30px); letter-spacing: -.035em; font-weight: 500; margin-bottom: 12px; }
 .si-steps { display: grid; gap: 36px; margin-top: 28px; }
 .si-steps { grid-template-columns: repeat(3, 1fr); }
 .si-steps h3 { font-size: 17px; }
@@ -91,7 +91,7 @@ html:has(.si-public) { scrollbar-gutter: stable; scroll-padding-top: 76px; }
   .si-public header { flex-wrap: wrap; gap: 8px; padding: 12px 0 0; }
   .si-public nav { width: 100%; order: 1; justify-content: center; }
   .si-hero { padding-block: 20px; }
-  .si-copy h1 { font-size: clamp(30px, 8vw, 38px); }
+  .si-copy h1 { font-size: clamp(28px, 7.5vw, 36px); }
   .si-copy p { font-size: 13px; margin: 16px 0 20px; }
   .si-copy a { padding-inline: 12px; }
   .si-switch button { font-size: 12px; }
@@ -116,7 +116,7 @@ html:has(.si-public) { scrollbar-gutter: stable; scroll-padding-top: 76px; }
 .scene{position:relative;min-width:0;perspective:1100px}
 .scene:before{content:'';position:absolute;inset:-5% 0;background:radial-gradient(var(--accent) 1px,transparent 1px) 0 0/18px 18px;opacity:.24;mask-image:linear-gradient(115deg,transparent,#000)}
 .scene .si-preview{position:relative;box-shadow:0 26px 60px -28px #07163580;border-radius:4px}
-.compare{overflow:auto}
+.compare{overflow-wrap:anywhere}
 .compare table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
 .compare :is(th,td){padding:16px;border-bottom:1px solid var(--line);min-width:132px}
 @media(max-width:1020px){
@@ -146,9 +146,9 @@ html:has(.si-public) { scrollbar-gutter: stable; scroll-padding-top: 76px; }
   .si-public .si-plan-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .si-public .si-plan-switch button{font-size:12px;padding-inline:5px}
   .si-public header .compact button{min-width:40px}
-  .si-public .si-copy h1{font-size:clamp(26px,7.6vw,34px)}
-  .si-public .si-reader .si-contents{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-bottom:5px}
-  .si-public .si-reader .si-contents button{flex:0 0 auto;max-width:94%;scroll-snap-align:start;min-height:46px}
+  .si-public .si-copy h1{font-size:clamp(25px,7.2vw,32px)}
+  .si-public .si-reader .si-contents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px;width:100%}
+  .si-public .si-reader .si-contents button{grid-template-columns:auto minmax(0,1fr);min-height:44px;padding:8px;overflow-wrap:anywhere}
   .si-contents button > svg:last-child{display:none}
   .si-public .si-library{gap:10px}
 }

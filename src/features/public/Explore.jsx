@@ -1,4 +1,4 @@
-﻿import {useEffect,useRef,useState} from 'react';
+﻿import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {Button, LinearProgress, TextField} from '@mui/material';
 import Arrow from '@mui/icons-material/ArrowForward';
@@ -85,14 +85,6 @@ export function Reader({path}){
   const matches=sections.map((_,i)=>i).filter(i=>sections[i].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const current=matches.includes(active)?active:matches[0];
   const [heading,text]=sections[current]||[];
-  const contents=useRef(null);
-  useEffect(()=>{
-    const rail=contents.current;
-    const item=rail.querySelector('[aria-pressed=true]');
-    if(item && rail.scrollWidth>rail.clientWidth){
-      rail.scrollLeft+=item.getBoundingClientRect().left-rail.getBoundingClientRect().left;
-    }
-  },[current]);
   const category=docs?'Documentation':blog?'Insights':contact?'Help centre':about?'Our product':'Policies';
   return <div className="si-reader">
     <div className="si-reader-head"><div className="si-kicker">{category}</div><h1>{title}</h1><p>{intro}</p></div>
@@ -102,7 +94,7 @@ export function Reader({path}){
       <div>{done.length} of {sections.length} topics reviewed<LinearProgress sx={{mt:1}} variant="determinate" value={100*done.length/sections.length}/></div>
     </div>}
     <div className="si-library">
-      <div ref={contents} className="si-contents">{matches.map(i=><button key={i} onClick={()=>set(i)} aria-pressed={current===i}>
+      <div className="si-contents">{matches.map(i=><button key={i} onClick={()=>set(i)} aria-pressed={current===i}>
         {done.includes(i)?<Check color="success"/>:<small>0{i+1}</small>}
         {sections[i][0].replace(/^\d+\. /,'')}<Arrow fontSize="small"/>
       </button>)}</div>

@@ -1,6 +1,7 @@
 ﻿import { Box, Button, Card, Chip, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import NdeCommonLoader from '../loader/NdeCommonLoader';
 import { responsiveTable } from '../components/responsiveTable';
 import { useWebsites } from '../contexts/WebsiteContext';
 import { siteAuditApi } from '../features/site-audit/api/siteAuditApi';
@@ -17,12 +18,12 @@ const format = n => n == null ? '—' : n.toLocaleString();
 function ReportCard({ title, to, subtitle, rows, action, loading, error }) {
   return <Card variant="outlined" sx={{display:'flex',flexDirection:'column',p:2,gap:1,minWidth:0,borderRadius:1}}>
     <Typography component="h2" fontWeight={500}>{title}</Typography>
-    <Typography variant="body2">{loading?'Loading…':error?'Report unavailable. Open the report to retry.':subtitle}</Typography>
+    <Typography variant="body2">{loading?<NdeCommonLoader height={32} title={'Loading '+title}/>:error?'Report unavailable. Open the report to retry.':subtitle}</Typography>
     <Stack component="dl" spacing={1} sx={{my:1,flex:1}}>
       {!loading && !error && rows.map(([label,value])=><Stack component="div" direction="row" key={label}
         justifyContent="space-between" alignItems="baseline" gap={1} sx={{borderBottom:1,borderColor:'divider',pb:1}}>
         <Typography component="dt" variant="body2">{label}</Typography>
-        <Typography component="dd" sx={{fontSize:17,fontWeight:500,fontVariantNumeric:'tabular-nums'}}>{value}</Typography>
+        <Typography component="dd" sx={{fontSize:16,fontWeight:500,fontVariantNumeric:'tabular-nums'}}>{value}</Typography>
       </Stack>)}
     </Stack>
     <Button variant="outlined" component={Link} to={to}>{action}</Button>
@@ -95,7 +96,7 @@ export default function HomePage(){
         <Button component={Link} to="/audit">View all</Button>
       </Stack>
       {isError?<Button onClick={()=>refetch()}>Retry loading audits</Button>:!audits.length?
-        <Typography variant="body2">{isLoading?'Loading…':'No audits yet for this website.'}</Typography>:
+        <Typography variant="body2">{isLoading?<NdeCommonLoader height={48} title="Loading audits"/>:'No audits yet for this website.'}</Typography>:
         <TableContainer><Table size="small" sx={responsiveTable(['','Status','Health','Critical issues','Created',''],'md')}>
           <TableHead><TableRow>{['Website','Status','Health','Critical issues','Created','Action'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
           <TableBody>{audits.map(a=><TableRow key={a.id}>

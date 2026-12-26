@@ -195,16 +195,7 @@ function WebsiteAnalytics(props) {
     return <SetupState kind={expired?'expired':'locked'} action={expired?'Review renewal':'View Analytics options'} to="/billing?offer=website_analytics"/>;
   }
   const days = Math.max(...grants.map(item => item.limits.retentionDays));
-  const events = grants.reduce((n, item) => n + item.remaining.analyticsEvents, 0);
-  return <>
-    <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
-      <Typography variant="body2" color="text.secondary">
-        {grants.some(g=>g.trial)?'Trial active':'Active'} · {days} days of history · {events ? events.toLocaleString()+' events left' : 'Event collection paused'} · {Number.isFinite(nextExpiry) && 'Expires '+new Date(nextExpiry).toLocaleString()}
-      </Typography>
-      <Button size="small" component={Link} to="/billing">Billing &amp; Usage</Button>
-    </Stack>
-    <Dashboard key={selectedDomainId + ':' + days} {...props} csvExport={grants.some(g => g.features.csvExport)} />
-  </>;
+  return <Dashboard key={selectedDomainId + ':' + days} {...props} csvExport={grants.some(g => g.features.csvExport)} />;
 }
 
 export default memo(WebsiteAnalytics);

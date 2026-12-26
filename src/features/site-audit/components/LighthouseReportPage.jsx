@@ -309,20 +309,15 @@ export default function LighthouseReportPage({ auditId, runId, onBack }) {
                   </Typography>
                   <Stack
                     direction="row"
-                    spacing={1.5}
-                    sx={{
-                      overflowX: 'auto',
-                      pb: 1,
-                      scrollbarWidth: 'none',
-                      msOverflowStyle: 'none',
-                      '&::-webkit-scrollbar': { display: 'none' },
-                    }}
+                    gap={1.5}
+                    flexWrap="wrap"
+                    sx={{pb:1}}
                   >
                     {screenshots.filmstrip.map((frame, idx) => (
                       <Card
                         key={idx}
                         variant="outlined"
-                        sx={{ minWidth: 165, cursor: 'zoom-in', flexShrink: 0 }}
+                        sx={{ minWidth: 0, flex: '1 1 165px', maxWidth: '100%', cursor: 'zoom-in' }}
                         onClick={() => setZoomImage(frame.data)}
                       >
                         <Box

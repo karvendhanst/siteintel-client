@@ -2,7 +2,7 @@
 .si-public button{font-family:inherit}
 .si-public .si-heading,.si-reader h1{line-height:1.18;text-wrap:balance;letter-spacing:-.045em}
 .si-public main .si-heading{margin:10px 0 18px;font-size:clamp(21px,2.35vw,31px)}
-.si-kicker{display:flex;align-items:center;gap:9px;text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--ink)}
+.si-kicker{display:flex;align-items:center;gap:9px;text-transform:uppercase;font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--ink)}
 .si-kicker:before{content:"";height:2px;width:22px;background:currentColor}
 .tone-1{--ink:color-mix(in srgb,#079a84 78%,currentColor)}
 .tone-2{--ink:color-mix(in srgb,#9873f2 80%,currentColor)}
@@ -13,7 +13,7 @@
 .si-split,.si-library{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(22px,5vw,76px);margin:18px 0}
 .si-choice,.si-contents button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;padding:22px;border-radius:4px}
 .si-choice small,.si-contents small,.si-choice>span:first-of-type{color:var(--accent);font-variant-numeric:tabular-nums}
-.si-choice strong{font-size:clamp(14px,1.3vw,17px);font-weight:500}
+.si-choice strong{font-size:clamp(13px,1.25vw,16px);font-weight:500}
 .si-choice:hover strong,.si-contents button:hover{color:var(--accent)}
 .si-explain{grid-column:2/-1;color:var(--soft);line-height:1.8}
 .si-data,.si-page,.si-journey,.si-final{background:linear-gradient(130deg,var(--wash),transparent);border:1px solid var(--line);padding:clamp(18px,3vw,40px);border-radius:4px}
@@ -32,9 +32,6 @@
 .si-road button span{display:grid;place-items:center;background:var(--wash);border-radius:50%;width:36px;height:36px}
 .si-road button:is(:hover,[aria-pressed=true]){border-color:var(--accent)!important;color:var(--accent)}
 .si-next,.si-progress{justify-content:space-between;margin-top:18px}
-.si-public .si-offer{border-radius:4px;padding:clamp(20px,2.4vw,32px);background-image:linear-gradient(160deg,var(--wash),transparent 55%)}
-.si-public .si-offer[data-bundle=true],.si-offer:is(:hover,:focus-within){border-color:var(--accent)}
-.si-price{font-size:25px;letter-spacing:-.05em;display:inline-block;margin-right:5px}
 .si-faq{max-width:870px;margin:auto}
 .si-faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
 .si-faq summary::-webkit-details-marker{display:none}
@@ -44,7 +41,7 @@
 .si-final{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .si-public main .si-final h2{margin:0}
 .si-reader{max-width:1040px;margin:clamp(36px,7vw,96px) auto}
-.si-reader h1{font-size:clamp(27px,3.6vw,42px);font-weight:500}
+.si-reader h1{font-size:clamp(26px,3.4vw,40px);font-weight:500}
 .si-reader-head{margin-bottom:40px}
 .si-library{align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px}
 .si-progress>*{flex:1 1 250px}
@@ -55,8 +52,7 @@
 .si-track i{animation:si-grow .45s ease-out}
 @keyframes si-grow{from{transform:scaleX(0)}}
 .si-page,.si-explain{animation:si-enter .24s ease-out}
-.si-offer,.si-pills button,.si-road button,.si-track i{transition:border-color .22s,background .22s,opacity .22s,transform .22s}
-.si-offer:hover{transform:translateY(-4px)}
+.si-pills button,.si-road button,.si-track i{transition:border-color .22s,background .22s,opacity .22s,transform .22s}
 }
 @media(max-width:760px){
 .si-split,.si-library{grid-template-columns:minmax(0,1fr);gap:18px}

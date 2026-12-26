@@ -5,6 +5,7 @@ import { useAuth } from './features/auth/AuthContext';
 import { WebsiteProvider } from './contexts/WebsiteContext';
 import { AppShell } from './layouts/AppShell';
 import AuthPage from './features/auth/AuthPage';
+const Settings = lazy(() => import('./pages/Settings'));
 const BillingPage = lazy(() => import('./features/billing/BillingPage'));
 const WebsiteAnalytics = lazy(() => import('./features/website-analytics/WebsiteAnalytics'));
 const DomainsPage = lazy(() => import('./features/domains/DomainsPage'));
@@ -15,7 +16,7 @@ const SeoReports = lazy(() => import('./pages/SeoReports'));
 
 export default function AccountRoutes() {
   const { pathname, state } = useLocation();
-  const authRoute = /^\/(sign-in|register)\/?$/i.test(pathname);
+  const authRoute = /^\/(sign-in|register|forgot-password)\/?$/i.test(pathname);
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -23,11 +24,11 @@ export default function AccountRoutes() {
   }
 
   if (!user) {
-    return <AuthPage key={pathname} signup={/^\/register\/?$/i.test(pathname)} />;
+    return <AuthPage key={pathname} reset={/^\/forgot-password\/?$/i.test(pathname)} signup={/^\/register\/?$/i.test(pathname)} />;
   }
 
   if (authRoute) {
-    return <Navigate to={state?.from && /^\/(home|overview|websites|analytics|audit|seo-reports|billing)([/?]|$)/.test(state.from) ? state.from : '/home'} replace />;
+    return <Navigate to={state?.from && /^\/(home|overview|websites|analytics|audit|seo-reports|billing|settings)([/?]|$)/.test(state.from) ? state.from : '/home'} replace />;
   }
 
   return (
@@ -35,6 +36,7 @@ export default function AccountRoutes() {
       <AppShell>
         <Suspense fallback={<NdeCommonLoader height="calc(100dvh - 112px)" />}>
         <Routes>
+          <Route path="/settings" element={<Settings />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/overview" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomePage />} />

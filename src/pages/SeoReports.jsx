@@ -2,8 +2,14 @@ import {responsiveTable} from '../components/responsiveTable';
 import {searchReport} from '../features/demo/search';
 ﻿import { createContext, useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Box, Button, LinearProgress, MenuItem, Paper, Stack, Tab, Tabs, Table,
+import { Alert, Box, Button, MenuItem, Paper, Stack, Tab, Tabs, Table,
   TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import NdeCommonLoader from '../loader/NdeCommonLoader';
+import VerifiedDomain from '../components/VerifiedDomain';
+import Refresh from '@mui/icons-material/Refresh';
+import Reconnect from '@mui/icons-material/Link';
+import Disconnect from '@mui/icons-material/LinkOff';
+import { useMediaQuery, IconButton, Tooltip } from '@mui/material';
 import SetupState from '../components/SetupState';
 import { useWebsites } from '../contexts/WebsiteContext';
 import { Link } from 'react-router-dom';
@@ -36,13 +42,13 @@ function useReport(body, enabled = true) {
 function Status({ query }) {
   if (query.isError) return <Alert severity="error" action={<Button onClick={() => query.refetch()}>Retry</Button>}>
     {query.error.response?.data?.message || 'Unable to load Search Console data.'}</Alert>;
-  return query.isFetching ? <LinearProgress /> : null;
+  return query.isFetching ? <NdeCommonLoader height={40} title="Loading SEO reports" /> : null;
 }
 
 function Results({ columns, rows }) {
   if (!rows.length) return <Box p={3}>No data returned by Google for this report.</Box>;
   return <TableContainer sx={{ maxHeight: 480 }}>
-    <Table stickyHeader size="small" sx={responsiveTable(columns.map((c,i)=>i && String(c).length<20?c:""))}>
+    <Table stickyHeader size="small" sx={responsiveTable(columns.map((c,i)=>i && String(c).length<20?c:""), 'md')}>
       <TableHead><TableRow>{columns.map((name, i) =>
         <TableCell key={name} align={i ? 'right' : 'left'} sx={{ whiteSpace: 'nowrap' }}>{name}</TableCell>)}</TableRow></TableHead>
       <TableBody>{rows.map((values, index) => <TableRow hover key={index}>
@@ -92,7 +98,7 @@ function Performance({ site }) {
   const series = days.data || [];
   const max = Math.max(0.00001, ...series.map(d => d[metric] || 0));
   return <>
-    {snapshot && !snapshot.demo ? <Typography variant="body2" color="text.secondary">Web search from {startDate} to {endDate} (Pacific time). This trial uses one saved report.</Typography> :
+    {snapshot && !snapshot.demo ? <Typography variant="body2" color="text.secondary">Web search from {startDate} to {endDate} (Pacific time). Saved report for {snapshot.site}.</Typography> :
     <Stack {...row}>
       <TextField select size="small" label="Search type" value={type} sx={{ minWidth: 160 }}
         onChange={e => { setType(e.target.value); choose('clicks'); }}>
@@ -186,7 +192,6 @@ function Reports({access}) {
   }
   if (!access) return null;
   if (access.snapshot) return <Snapshot.Provider value={access.snapshot}>
-    <Alert severity="info">{access.snapshot.site} - Trial active until {new Date(access.expiresAt).toLocaleString()}</Alert>
     <Performance site={access.snapshot.site}/>
   </Snapshot.Provider>;
   if (!access.active && !access.eligible) return <Alert severity="info">Your account has already used its SEO trial. <Link to="/billing?offer=seo_reports">View access</Link></Alert>;
@@ -205,10 +210,9 @@ function Reports({access}) {
       {!access.active ? <Paper variant="outlined" sx={{p:3}}>
         <Stack spacing={2} alignItems="flex-start">
           <Typography variant="h6">Explore your Google search performance</Typography>
-          <Typography>Sync {access.trial.historyDays} days of web search data for this property. Your {access.trial.hours}-hour trial starts after the first successful sync.</Typography>
           {error && <Alert severity="error">{error}</Alert>}
-          {access.emailVerified ? <Button variant="contained" disabled={loading} onClick={activate}>
-            {loading?'Syncing with Google...':'Start free SEO trial'}
+          {access.emailVerified ? <Button variant="contained" loading={loading} onClick={activate}>
+            Start free SEO trial
           </Button> : <Button component={Link} to="/billing">Verify email to continue</Button>}
         </Stack>
       </Paper> : <>
@@ -241,6 +245,7 @@ function WebsiteReports({domainId}) {
     const timer = setTimeout(()=>setNow(Date.now()),Math.min(2147483647,Math.max(0,expiry-Date.now())));
     return ()=>clearTimeout(timer);
   },[expiry]);
+  const compact = useMediaQuery('(max-width:639px)');
   async function manage(disconnect) {
     if (disconnect && !window.confirm('Remove the saved Google credentials from SiteIntel?')) return;
     setBusy(true);
@@ -256,11 +261,22 @@ function WebsiteReports({domainId}) {
     } finally { setBusy(false); }
   }
   return <Stack spacing={2.5}>
-      {linked && <Stack {...row}>
-        <Button onClick={() => {access.refetch();cache.invalidateQueries({ queryKey: ['seo'] });}}>Refresh</Button>
-        <Button disabled={busy} onClick={() => manage(false)}>Reconnect</Button>
-        <Button disabled={busy} color="error" onClick={() => manage(true)}>Disconnect</Button>
+    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+      <VerifiedDomain inline/>
+      {linked && <Stack direction="row" role="group" aria-label="Search Console actions"
+        sx={{flexShrink:0,gap:{xs:0,md:1}}}>
+        {[
+          ['Refresh', Refresh, () => {access.refetch();cache.invalidateQueries({queryKey:['seo']});}],
+          ['Reconnect', Reconnect, () => manage(false)],
+          ['Disconnect', Disconnect, () => manage(true)]
+        ].map(([label,Icon,onClick])=>{
+          const color = label==='Disconnect'?'error':'primary';
+          return compact ? <Tooltip key={label} title={label}>
+            <span><IconButton aria-label={label} disabled={busy} color={color} onClick={onClick}><Icon fontSize="small"/></IconButton></span>
+          </Tooltip> : <Button key={label} disabled={busy} color={color} onClick={onClick}>{label}</Button>;
+        })}
       </Stack>}
+    </Stack>
     {oauth && oauth !== 'connected' && <Alert severity="warning" onClose={() => setOauth(null)}>
       {oauth === 'cancelled' ? 'Google authorization was cancelled.' : 'Google connection failed or expired. Please try again.'}</Alert>}
     <Status query={connection} />
@@ -276,7 +292,6 @@ export function SampleSearch() {
   const dates=Array.from({length:28},(_,i)=>dateAgo(30-i));
   return <Snapshot.Provider value={{demo:true,dates,startDate:dates[0],endDate:dates.at(-1)}}>
     <Stack spacing={2}>
-      <Alert severity="info">The current trial includes a saved web performance report only.</Alert>
       <Reports access={{active:true}}/>
     </Stack>
   </Snapshot.Provider>;

@@ -61,7 +61,7 @@ export const createAnalyticsClient = (prefix = '') => {
         return handleError(error, options.showErrorToast !== false);
       }
     },
-    download: async (url, params) => {
+    download: async (url, params, fallbackFilename = 'analytics-export.csv') => {
       try {
         const res = await axiosInstance.get(pathOf(url), {
           params,
@@ -69,7 +69,10 @@ export const createAnalyticsClient = (prefix = '') => {
         });
         const disposition = res.headers['content-disposition'] || '';
         const match = disposition.match(/filename="?([^"]+)"?/i);
-        const filename = match?.[1] || 'analytics-export.csv';
+        if (fallbackFilename.endsWith('.pdf') && res.data.type !== 'application/pdf') {
+          throw new Error('Invalid invoice response.');
+        }
+        const filename = match?.[1] || fallbackFilename;
         const blobUrl = URL.createObjectURL(res.data);
         const link = document.createElement('a');
         link.href = blobUrl;
@@ -77,7 +80,7 @@ export const createAnalyticsClient = (prefix = '') => {
         document.body.appendChild(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(blobUrl);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
         return true;
       } catch (error) {
         return handleError(error, true);

@@ -5,17 +5,17 @@ import { useEffect, useState } from 'react';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import { Drawer, IconButton, useMediaQuery } from '@mui/material';
-import { ModeToggle } from '../theme/Appearance';
+import SettingsIcon from '@mui/icons-material/SettingsOutlined';
 import SiteIntelBrand from '../components/SiteIntelBrand';
 import NdeCommonLoader from '../loader/NdeCommonLoader';
-import { Box, Button, Stack, Typography, TextField, MenuItem } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { NavLink, useLocation } from 'react-router-dom';
 import Dashboard from '@mui/icons-material/DashboardOutlined';
 import Language from '@mui/icons-material/LanguageOutlined';
 import Chart from '@mui/icons-material/BarChartOutlined';
 import Audit from '@mui/icons-material/FactCheckOutlined';
-import Insights from '@mui/icons-material/InsightsOutlined';
-import { useAuth } from '../features/auth/AuthContext';
+import Search from '@mui/icons-material/SearchOutlined';
+import VerifiedDomain from '../components/VerifiedDomain';
 import { useWebsites } from '../contexts/WebsiteContext';
 
 const links = [
@@ -23,17 +23,17 @@ const links = [
   ['/websites', 'Domain Registration', Language, 'Add websites, verify ownership and manage tracking scripts.'],
   ['/analytics', 'Analytics', Chart, 'Track visitors, traffic sources and conversions for your website.'],
   ['/audit', 'Site Audit', Audit, 'Find broken links, technical SEO issues and opportunities to improve page speed.'],
-  ['/seo-reports', 'SEO Reports', Insights, 'Explore clicks, impressions, search queries and rankings from Google Search Console.'],
+  ['/seo-reports', 'SEO Reports', Search, 'Explore clicks, impressions, search queries and rankings from Google Search Console.'],
   ['/billing', 'Billing & Usage', Receipt, 'Manage trials, renew access and review usage, audit credits and receipts.'],
 ];
 
 function SectionHeader({ path }) {
-  const section = links.find(([route]) => route === path);
+  const section = path === '/settings' ? [path, 'Settings', null, 'Manage your account and appearance.'] : links.find(([route]) => route === path);
   if (!section) return null;
   const [, title, , description] = section;
   return (
     <Box component="header" sx={{ mb: 2.5 }}>
-      <Typography component="h1" sx={{ fontSize: '0.875rem', lineHeight: 1.45, fontWeight: 600 }}>
+      <Typography component="h1" sx={{ fontSize: '0.8125rem', lineHeight: 1.45, fontWeight: 500 }}>
         {title}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, lineHeight: 1.6 }}>
@@ -44,9 +44,8 @@ function SectionHeader({ path }) {
 }
 
 export function AppShell({ children, demo = false }) {
-  const { user, logout } = useAuth(demo);
   const { pathname } = useLocation();
-  const { websites, verified, selectedWebsite, selectWebsite, loadingWebsites, websiteError, refreshWebsites } = useWebsites();
+  const { websites, selectedWebsite, loadingWebsites, websiteError, refreshWebsites } = useWebsites();
   const path = pathname.toLowerCase().replace(/\/+$/, '');
   const needsDomain = ['/home', '/analytics', '/audit', '/seo-reports'].includes(path);
   const desktop = useMediaQuery(theme => theme.breakpoints.up('lg'));
@@ -60,6 +59,14 @@ export function AppShell({ children, demo = false }) {
       <SiteIntelBrand />
     </Box>
   );
+  const settingsLink = (
+    <Button component={NavLink} to="/settings" onClick={closeMenu} aria-label="Profile settings"
+      sx={{minWidth:44,minHeight:44,px:0.75,gap:1.25,justifyContent:desktop?'flex-start':'center',color:'text.secondary',
+        '&.active':{bgcolor:'action.selected'}}}>
+      <SettingsIcon fontSize="small"/>
+      {desktop && 'Settings'}
+    </Button>
+  );
   const sidebar = (
     <Stack component="aside" sx={{
       bgcolor: 'background.paper', p: 2, gap: 2, borderRight: 1, borderColor: 'divider',
@@ -67,7 +74,7 @@ export function AppShell({ children, demo = false }) {
     }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         {brand}
-        {desktop ? <ModeToggle /> : (
+        {!desktop && (
           <IconButton aria-label="Close navigation" onClick={closeMenu}><CloseIcon /></IconButton>
         )}
       </Stack>
@@ -82,10 +89,10 @@ export function AppShell({ children, demo = false }) {
             </Button>
           ))}
         </Stack>
-        <Box sx={{ mt: 'auto', minWidth: 0 }}>
-          {demo ? <Button href="/">Exit demo</Button> : <><Typography variant="subtitle2" noWrap title={user.email} sx={{ px: 1 }}>{user.email}</Typography>
-          <Button size="small" onClick={logout}>Sign out</Button></>}
-        </Box>
+        <Stack sx={{mt:'auto',borderTop:1,borderColor:'divider',pt:1.5}}>
+          {desktop ? settingsLink : <Button component={NavLink} to="/settings" startIcon={<SettingsIcon/>} onClick={closeMenu}>Settings</Button>}
+          {demo && <Button href="/">Exit demo</Button>}
+        </Stack>
     </Stack>
   );
 
@@ -103,7 +110,7 @@ export function AppShell({ children, demo = false }) {
             </IconButton>
             {brand}
             <Box sx={{ flex: 1 }} />
-            <ModeToggle />
+            {settingsLink}
           </Stack>
           <Box component="nav" className="si-dock" aria-label="Quick navigation" sx={{bgcolor:'background.paper',borderColor:'divider',color:'text.secondary','& .active':{color:'primary.main',bgcolor:'action.selected'}}}>
             {links.filter(([url])=>!['/websites','/billing'].includes(url)).map(([url,label,Icon])=>
@@ -123,14 +130,7 @@ export function AppShell({ children, demo = false }) {
           <SetupState kind={path==='/home'?'overview':pathname.startsWith('/seo')?'seo':pathname.startsWith('/audit')?'audit':'analytics'} pending={websites[0]?.host}/>
         ) : (
           <>
-            {verified.length === 1 ? (
-              <Typography variant="body2" sx={{ mb: 2, overflowWrap: 'anywhere' }}>{selectedWebsite.host}</Typography>
-            ) : (
-              <TextField select size="small" label="Verified domain" value={selectedWebsite.domainId}
-                onChange={e => selectWebsite(e.target.value)} sx={{ mb: 2, width: '100%', maxWidth: 320 }}>
-                {verified.map(w => <MenuItem key={w.domainId} value={w.domainId}>{w.host}</MenuItem>)}
-              </TextField>
-            )}
+            {(demo || path !== '/seo-reports') && <VerifiedDomain />}
             {children}
           </>
         )}

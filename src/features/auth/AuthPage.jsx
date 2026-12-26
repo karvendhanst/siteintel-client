@@ -1,6 +1,6 @@
+import PasswordReset from './PasswordReset';
 import OtpInput from '../../components/OtpInput';
 import { Link, useLocation } from 'react-router-dom';
-import { ModeToggle } from '../../theme/Appearance';
 import darkLogo from '../../assets/siteintel-logo-dark.svg';
 import './auth.css';
 import { useEffect, useState } from 'react';
@@ -34,7 +34,7 @@ function BrandOrbit() {
   );
 }
 
-const AuthPage = ({ signup }) => {
+const AuthPage = ({ signup, reset }) => {
   const { palette, shape } = useTheme();
   const [visible, setVisible] = useState(false);
   const { login, register } = useAuth();
@@ -104,16 +104,17 @@ const AuthPage = ({ signup }) => {
         <BrandOrbit />
         <div className="auth-message">
           <strong>The full picture<br />of every site.</strong>
-          <p>{signup ? 'Set up your account and bring your site insights into one place.' :
+          <p>{reset ? 'Recover access to your SiteIntel account.' : signup ? 'Set up your account and bring your site insights into one place.' :
             'Sign in to review your traffic, site health and search performance.'}</p>
         </div>
       </aside>
       <section className="auth-panel">
+        {reset ? <PasswordReset from={state?.from}/> : <>
         <div className="auth-tools">
           <span>{signup ? 'Already registered?' : 'New to SiteIntel?'}{' '}
             <Link to={signup ? '/sign-in' : '/register'} state={{ from }}>{signup ? 'Sign in' : 'Create an account'}</Link>
           </span>
-          <ModeToggle />
+
         </div>
         <form className="auth-form" onSubmit={handleSubmit} aria-labelledby="auth-title">
           <header>
@@ -133,7 +134,10 @@ const AuthPage = ({ signup }) => {
                 value={email} onChange={e=>setEmail(e.target.value)} />
             </label>
             <div className="auth-field">
-              <label htmlFor="auth-password">Password</label>
+              <div style={{display:'flex',justifyContent:'space-between',gap:8}}>
+                <label htmlFor="auth-password">Password</label>
+                {!signup && <Link style={{color:'var(--link)'}} to="/forgot-password" state={{from,email}}>Forgot password?</Link>}
+              </div>
               <div className="auth-password">
                 <input id="auth-password" required type={visible ? 'text' : 'password'}
                   autoComplete={signup ? 'new-password' : 'current-password'}
@@ -158,6 +162,7 @@ const AuthPage = ({ signup }) => {
             </Button>
           </div>}
         </form>
+        </>}
       </section>
       </div>
     </main>

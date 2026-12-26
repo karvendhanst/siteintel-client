@@ -29,6 +29,6 @@ export default function OtpInput({value, onChange, disabled}) {
         if (e.key==='Backspace' && digit===' ' && i) { e.preventDefault(); update(i-1,''); }
         if (['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); focus(i+(e.key==='ArrowLeft'?-1:1)); }
       }}
-      sx={{borderRadius:1,'& input':{textAlign:'center',p:'9px 0',fontSize:18,fontWeight:600,fontVariantNumeric:'tabular-nums'}}}/>)}
+      sx={{borderRadius:1,'& input':{textAlign:'center',p:'9px 0',fontSize:18,fontWeight:500,fontVariantNumeric:'tabular-nums'}}}/>)}
   </Box>;
 }

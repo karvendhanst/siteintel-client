@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { Box, Button, Menu, MenuItem, Stack, Typography } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SiteIntelBrand from '../../components/SiteIntelBrand';
-import { ModeToggle } from '../../theme/Appearance';
 import { useAuth } from '../auth/AuthContext';
 import { pages, products } from './content';
 import Pricing from './Pricing';
@@ -49,7 +48,7 @@ function Showcase({product,user}){
     <section className="si-hero">
       <div className="si-copy">
         <Typography component="span" color="primary" className="eyebrow">{product?.name||'Website intelligence'}</Typography>
-        <h1>{product?.headline||<>Your website.<br/><span style={{color:"var(--accent)"}}>Fully understood.</span></>}</h1>
+        <h1>{product?.headline||<>Your website.<br/><span style={{color:"var(--accent)"}}>Smarter decisions.</span></>}</h1>
         <Typography color="text.secondary">{pages[product?.path||'/'][1]}</Typography>
         <Stack direction="row" gap={1.5} flexWrap="wrap">
           <Button variant="contained" component={Link} to={user?'/home':'/register'}>{user?'Dashboard':'Get started'}</Button>
@@ -75,7 +74,7 @@ export default function PublicSite({path}){
   return <Box className="si-public" sx={t=>({'--surface':t.palette.background.default,'--line':t.palette.divider,'--accent':t.palette.primary.main,'--on-accent':t.palette.primary.contrastText,'--paper':t.palette.background.paper,'--positive':t.palette.success.main})}>
     <header><Link to="/" aria-label="SiteIntel home"><SiteIntelBrand/></Link>
       <nav><Dropdown label="Products" paths={productPaths}/><Link to="/pricing">Pricing</Link><a href="/demo">Live demo</a><Dropdown label="Resources" paths={resources}/></nav>
-      <Stack direction="row" alignItems="center" gap={1}><ModeToggle/>
+      <Stack direction="row" alignItems="center" gap={1}>
         {!user&&<Button className="signin" component={Link} to="/sign-in">Sign in</Button>}
         <Button variant="contained" component={Link} to={user?'/home':'/register'}>{user?'Dashboard':'Get started'}</Button>
         <div className="compact"><Dropdown label="Menu" paths={[...productPaths,'/pricing','/demo',...resources,'/sign-in']}/></div>

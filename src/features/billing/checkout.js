@@ -43,17 +43,3 @@ export function openCheckout(order, product, expectedMode) {
 export const money = paise => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', trailingZeroDisplay: 'stripIfInteger',
 }).format(paise / 100);
-
-export function receipt(row) {
-  const lines = [
-    'SiteIntel | Payment receipt',
-    'Product: ' + row.product.name,
-    'Amount: INR ' + (row.product.amountPaise / 100).toFixed(2),
-    'Status: ' + row.state,
-    'Razorpay payment: ' + row.paymentId,
-    'Order: ' + row.providerId,
-  ];
-  if (row.paidAt) lines.push('Paid: ' + row.paidAt);
-  if (row.refundedAt) lines.push('Refunded: ' + row.refundedAt);
-  return lines.join('\n');
-}

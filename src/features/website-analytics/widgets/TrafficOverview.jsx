@@ -241,6 +241,7 @@ const TrafficOverview = () => {
       component="section"
       aria-label="Traffic overview"
       sx={{
+        containerType: 'inline-size',
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: 1,
@@ -255,11 +256,12 @@ const TrafficOverview = () => {
           display: 'grid',
           gap: 0.5,
           '& .MuiTypography-body2': { whiteSpace: 'nowrap', fontSize: { xs: 11, sm: 12 } },
-          gridTemplateColumns: {
-            xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(4, minmax(0, 1fr))',
+          gridTemplateColumns: 'repeat(' + (summary.isLoading ? 2 : metrics.length + 1) + ', minmax(max-content, 1fr))',
+          [metrics.length>5?'@container (max-width: 880px)':'@container (max-width: 680px)']: {
+            gridTemplateColumns: metrics.length>5 ? 'repeat(4,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))'
           },
-          '@media (min-width:1300px)': {gridTemplateColumns: 'repeat(' + (metrics.length + 1) + ', minmax(0, 1fr))'},
+          '@container (max-width: 500px)': {gridTemplateColumns:'repeat(2,minmax(0,1fr))'},
+          whiteSpace: 'nowrap',
           alignItems: 'start',
         }}
       >
@@ -267,7 +269,7 @@ const TrafficOverview = () => {
           <LiveTile />
         </Box>
         {summary.isLoading ? (
-          <Box sx={{ gridColumn: '2 / -1' }}>
+          <Box sx={{ gridColumn: '2 / -1', minWidth:0 }}>
             <WidgetLoading height="88px" />
           </Box>
         ) : (
